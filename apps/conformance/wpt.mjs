@@ -9,7 +9,7 @@
  *   computed  test_computed_value  -> library's computed value must equal the expected string
  *
  * Install:  npm install --workspace=saturon-conformance --save-dev chroma-js colorjs.io culori
- * Run:      npm run wpt --workspace=saturon-conformance [--verbose] [--all] [--json[=path]]
+ * Run:      npm run wpt --workspace=saturon-conformance -- [--verbose] [--all] [--json[=path]]
  *
  * Env:
  *   WPT_DIR=/path/to/wpt   use an existing checkout instead of cloning
