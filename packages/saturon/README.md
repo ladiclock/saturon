@@ -24,10 +24,6 @@ Color.from(
 
 ```bash
 npm install saturon
-# or
-pnpm add saturon
-# or
-yarn add saturon
 ```
 
 ## Usage
@@ -108,4 +104,4 @@ This project is licensed under the MIT License. See the root [LICENSE](../../LIC
 
 ## Contact
 
-For inquiries or more information, you can reach out at [ganemedelabs@gmail.com](mailto:ganemedelabs@gmail.com).
+For inquiries or more information, you can reach out at [info@ladiclock.com](mailto:info@ladiclock.com).

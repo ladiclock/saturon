@@ -12,7 +12,7 @@
     "license": "MIT",
     "type": "module",
     "dependencies": {
-        "saturon": "workspace:*"
+        "saturon": "*"
     },
     "devDependencies": {
         "rollup-plugin-visualizer": "^7.1.1",

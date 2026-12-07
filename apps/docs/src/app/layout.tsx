@@ -6,8 +6,11 @@ import { Analytics } from "@vercel/analytics/next";
 // @ts-ignore
 import "@/app/global.css";
 
-const jetBrainsMono = JetBrains_Mono({
-    subsets: ["latin"],
+const mono = JetBrains_Mono({
+    weight: ["400"],
+    variable: "--font-mono",
+    display: "swap",
+    fallback: ["monospace", "Consolas", "Courier New"],
 });
 
 export const metadata: Metadata = {
@@ -20,7 +23,7 @@ export const metadata: Metadata = {
         icon: "favicon.ico",
         apple: "images/apple-touch-icon.png",
     },
-    authors: [{ name: "Ganemede Labs", url: "https://github.com/ganemedelabs" }],
+    authors: [{ name: "Ladiclock", url: "https://github.com/ladiclock" }],
     metadataBase: new URL("https://saturon.js.org"),
     openGraph: {
         title: "Saturon",
@@ -43,7 +46,7 @@ export const metadata: Metadata = {
         title: "Saturon",
         description: "The CSS color engine for the web's future.",
         images: ["images/social-card.png"],
-        creator: "@ganemedelabs",
+        creator: "@ladiclock",
     },
 };
 
@@ -51,7 +54,7 @@ export default function Layout({ children }: LayoutProps<"/">) {
     const HUES = [160, 215, 260, 290, 340, 100, 75, 25, 16];
 
     return (
-        <html lang="en" className={jetBrainsMono.className} suppressHydrationWarning>
+        <html lang="en" suppressHydrationWarning>
             <head>
                 <script
                     dangerouslySetInnerHTML={{
@@ -65,7 +68,7 @@ export default function Layout({ children }: LayoutProps<"/">) {
                     }}
                 />
             </head>
-            <body className="[&_figure]:bg-fd-card flex min-h-screen flex-col overflow-x-hidden">
+            <body className={`${mono.variable} [&_figure]:bg-fd-card flex min-h-screen flex-col overflow-x-hidden`}>
                 <Providers>{children}</Providers>
                 <Analytics />
             </body>

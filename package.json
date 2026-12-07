@@ -1,23 +1,27 @@
 {
     "name": "saturon-monorepo",
     "private": true,
+    "workspaces": [
+        "packages/*",
+        "apps/*"
+    ],
     "scripts": {
-        "dev": "pnpm --filter saturon-docs dev",
-        "start": "pnpm --filter saturon-docs start",
-        "build": "pnpm --filter saturon build && pnpm --filter saturon-docs build",
-        "build:lib": "pnpm --filter saturon build",
-        "build:demo": "pnpm --filter saturon-demo build",
-        "test": "pnpm --filter saturon test",
-        "publish:lib": "pnpm --filter saturon publish --no-git-checks",
-        "bench": "pnpm --filter saturon-benchmarks bench",
-        "conformance:wpt": "pnpm --filter saturon-conformance wpt",
-        "lint": "pnpm -r run lint",
-        "lint:fix": "pnpm -r run lint:fix",
+        "dev": "npm run dev -w saturon-docs",
+        "start": "npm start -w saturon-docs",
+        "build": "npm run build -w saturon -w saturon-docs",
+        "build:lib": "npm run build -w saturon",
+        "build:demo": "npm run build -w saturon-demo",
+        "test": "npm test -w saturon",
+        "publish:lib": "npm publish -w saturon",
+        "bench": "npm run bench -w saturon-benchmarks",
+        "conformance:wpt": "npm run wpt -w saturon-conformance --",
+        "lint": "npm run lint --ws --if-present",
+        "lint:fix": "npm run lint:fix --ws --if-present",
         "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,md,mdx}\""
     },
-    "packageManager": "pnpm@9.0.0",
     "devDependencies": {
         "@types/node": "^26.6.2",
-        "globals": "^17.13.0"
+        "globals": "^17.13.0",
+        "typescript": "^6.0.3"
     }
 }

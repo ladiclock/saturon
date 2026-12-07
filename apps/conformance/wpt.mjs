@@ -8,8 +8,8 @@
  *   invalid   test_invalid_value   -> library must reject the input
  *   computed  test_computed_value  -> library's computed value must equal the expected string
  *
- * Install:  pnpm --filter saturon-conformance add -D chroma-js colorjs.io culori
- * Run:      pnpm --filter saturon-conformance wpt [--verbose] [--all] [--json[=path]]
+ * Install:  npm install --workspace=saturon-conformance --save-dev chroma-js colorjs.io culori
+ * Run:      npm run wpt --workspace=saturon-conformance [--verbose] [--all] [--json[=path]]
  *
  * Env:
  *   WPT_DIR=/path/to/wpt   use an existing checkout instead of cloning

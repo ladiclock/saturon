@@ -33,10 +33,10 @@ function toArray(color: ColorData, options?: ComponentOptions): number[];
 
 ### Options (`ComponentOptions`)
 
-| Option       | Type             | Default               | Description                                                                                                           |
-| ------------ | ---------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `fit`        | `FitMethod`      | `config.defaults.fit` | The gamut mapping method to apply to out-of-bounds coordinates (e.g., `"clip"`, `"css-gamut-map"`).                   |
-| `precision`  | `number \| null` | `undefined`           | Overrides component precision. `null` disables rounding; values greater than `100` also disable rounding.            |
+| Option       | Type             | Default               | Description                                                                                                                                                |
+| ------------ | ---------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fit`        | `FitMethod`      | `config.defaults.fit` | The gamut mapping method to apply to out-of-bounds coordinates (e.g., `"clip"`, `"css-gamut-map"`).                                                        |
+| `precision`  | `number \| null` | `undefined`           | Overrides component precision. `null` disables rounding; values greater than `100` also disable rounding.                                                  |
 | `normalized` | `boolean`        | `true`                | When `true`, replaces `NaN` and infinities with component-appropriate values. When `false`, bypasses that replacement; alpha is still clamped to `[0, 1]`. |
 
 ### Returns
@@ -65,11 +65,7 @@ const unchanged = normalizeComponentValue(Infinity, "hue", false); // Infinity
 ### Signature
 
 ```ts
-function normalizeComponentValue(
-    component: number,
-    value: ComponentDefinition["value"],
-    normalized?: boolean
-): number;
+function normalizeComponentValue(component: number, value: ComponentDefinition["value"], normalized?: boolean): number;
 ```
 
 ### Normalization Rules

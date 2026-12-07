@@ -157,18 +157,18 @@ The script needs `git` and network access, since it clones WPT every time it run
 ```bash
 git clone https://github.com/ganemedelabs/saturon.git
 cd saturon
-pnpm install
-pnpm conformance:wpt
+npm install
+npm run conformance:wpt
 ```
 
 Flags are passed through to the script:
 
 ```bash
-pnpm conformance:wpt --verbose              # list every string each library got wrong, colorized
-pnpm conformance:wpt --all                  # include the var(), currentcolor and sibling-*() cases
-pnpm conformance:wpt --level-6              # register the Level 6 recipes in Saturon before testing
-pnpm conformance:wpt --json                 # also write results to results.json
-pnpm conformance:wpt --json=out/results.json
+npm run conformance:wpt -- --verbose              # list every string each library got wrong, colorized
+npm run conformance:wpt -- --all                  # include the var(), currentcolor and sibling-*() cases
+npm run conformance:wpt -- --level-6              # register the Level 6 recipes in Saturon before testing
+npm run conformance:wpt -- --json                 # also write results to results.json
+npm run conformance:wpt -- --json=out/results.json
 ```
 
 To reuse an existing WPT checkout instead of cloning, set `WPT_DIR` to its path. Set `NO_COLOR=1` to turn off colored output.

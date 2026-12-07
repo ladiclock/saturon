@@ -4,7 +4,7 @@
     "private": true,
     "scripts": {
         "build": "next build",
-        "vercel-build": "pnpm --filter saturon build && next build",
+        "vercel-build": "npm run build --workspace=saturon && next build",
         "dev": "next dev",
         "start": "next start",
         "lint": "eslint .",
@@ -26,14 +26,13 @@
         "recharts": "^3.10.1",
         "rehype-katex": "^7.0.1",
         "remark-math": "^6.0.0",
-        "saturon": "workspace:*"
+        "saturon": "*"
     },
     "devDependencies": {
         "@prettier/plugin-xml": "^3.4.2",
         "@tailwindcss/postcss": "^4.3.3",
         "@types/eslint-plugin-jsx-a11y": "^6.10.1",
         "@types/mdx": "^2.0.14",
-        "@types/node": "^26.1.2",
         "@types/react": "^19.2.18",
         "@types/react-color": "^3.0.13",
         "@types/react-dom": "^19.2.4",
@@ -43,7 +42,6 @@
         "postcss": "^8.5.25",
         "prettier": "^3.9.9",
         "prettier-plugin-tailwindcss": "^0.8.1",
-        "tailwindcss": "^4.3.3",
-        "typescript": "^6.0.3"
+        "tailwindcss": "^4.3.3"
     }
 }

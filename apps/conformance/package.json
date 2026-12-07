@@ -7,7 +7,7 @@
         "wpt": "node wpt.mjs"
     },
     "dependencies": {
-        "saturon": "workspace:*"
+        "saturon": "*"
     },
     "devDependencies": {
         "chroma-js": "^3.2.0",

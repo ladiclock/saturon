@@ -20,20 +20,20 @@ The live docs are available at [saturon.js.org](https://saturon.js.org)
 ### Prerequisites
 
 - Node.js 18+
-- pnpm
+- npm
 
 ### Install dependencies
 
 From the monorepo root:
 
 ```bash
-pnpm install
+npm install
 ```
 
 ### Run locally
 
 ```bash
-pnpm dev
+npm run dev
 ```
 
 Then open [http://localhost:3000](http://localhost:3000) to preview the docs.
@@ -41,5 +41,5 @@ Then open [http://localhost:3000](http://localhost:3000) to preview the docs.
 ### Build for production
 
 ```bash
-pnpm build
+npm run build
 ```

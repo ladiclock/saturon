@@ -26,8 +26,8 @@ Saturon is a runtime-extensible JavaScript library for parsing, converting, and 
 ## 🚀 Quick Start
 
 ```bash
-pnpm install
-pnpm dev
+npm install
+npm run dev
 ```
 
 The root `dev` script starts the docs app, which is the recommended way to work on the project locally.
@@ -35,12 +35,12 @@ The root `dev` script starts the docs app, which is the recommended way to work 
 ## 🧪 Common Commands
 
 ```bash
-pnpm dev              # start the docs site
-pnpm build            # build the library and docs site
-pnpm build:lib        # build only the core package
-pnpm test             # run package tests
-pnpm lint             # lint all workspace packages
-pnpm format           # format the monorepo
+npm run dev              # start the docs site
+npm run build            # build the library and docs site
+npm run build:lib        # build only the core package
+npm test                 # run package tests
+npm run lint             # lint all workspace packages
+npm run format           # format the monorepo
 ```
 
 ## 🔗 Project Links
