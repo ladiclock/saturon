@@ -181,7 +181,7 @@ export function spaceConverterToModelConverter<const C extends readonly string[]
  * @param rgb - [R, G, B] each in range 0–255
  * @returns [X, Y, Z] in range 0–1
  */
-export function RGB_to_XYZD65(rgb: number[]) {
+export function rgbToXyzd65(rgb: number[]) {
     const lin_sRGB = rgb.map((v) => {
         const n = v / 255;
         const sign = n < 0 ? -1 : 1,
@@ -197,7 +197,7 @@ export function RGB_to_XYZD65(rgb: number[]) {
  * @param xyz - [X, Y, Z] in range 0–1
  * @returns [R, G, B] each in range 0–255
  */
-export function XYZD65_to_RGB(xyz: number[]) {
+export function xyzd65ToRgb(xyz: number[]) {
     const linRGB = multiplyMatrices(Matrices.XYZD65_TO_SRGB, xyz);
     const gammaRGB = linRGB.map((v) => {
         const sign = v < 0 ? -1 : 1,
@@ -213,7 +213,7 @@ export function XYZD65_to_RGB(xyz: number[]) {
  * @param hsl - [h, s, l] where H ∈ [0, 360], S ∈ [0, 100], L ∈ [0, 100]
  * @returns [R, G, B] each in range 0–255
  */
-export function HSL_to_RGB([h, s, l]: number[]) {
+export function hslToRgb([h, s, l]: number[]) {
     s /= 100;
     l /= 100;
     const f = (n: number) => {
@@ -230,7 +230,7 @@ export function HSL_to_RGB([h, s, l]: number[]) {
  * @param rgb - [R, G, B] each in range 0–255
  * @returns [H, S, L] where H ∈ [0, 360], S ∈ [0, 100], L ∈ [0, 100]
  */
-export function RGB_to_HSL(rgb: number[]) {
+export function rgbToHsl(rgb: number[]) {
     const epsilon = 1 / 100000;
     const [r, g, b] = rgb.map((v) => v / 255);
     const max = Math.max(r, g, b),
@@ -256,12 +256,12 @@ export function RGB_to_HSL(rgb: number[]) {
  * @param hwb - [h, w, b] where H ∈ [0, 360], W ∈ [0, 100], B ∈ [0, 100]
  * @returns [R, G, B] each in range 0–255
  */
-export function HWB_to_RGB([h, w, b]: number[]) {
+export function hwbToRgb([h, w, b]: number[]) {
     if (w + b >= 100) {
         const gray = (w / (w + b)) * 255;
         return [gray, gray, gray];
     }
-    const rgb = HSL_to_RGB([h, 100, 50]);
+    const rgb = hslToRgb([h, 100, 50]);
     const scale = 100 - w - b;
     return rgb.map((v) => (v * scale + 255 * w) / 100);
 }
@@ -272,7 +272,7 @@ export function HWB_to_RGB([h, w, b]: number[]) {
  * @param rgb - [R, G, B] each in range 0–255
  * @returns [H, W, B] where H ∈ [0, 360], W ∈ [0, 100], B ∈ [0, 100]
  */
-export function RGB_to_HWB(rgb: number[]) {
+export function rgbToHwb(rgb: number[]) {
     const epsilon = 1 / 100000;
     const [r, g, b] = rgb.map((v) => v / 255);
     const max = Math.max(r, g, b),
@@ -292,7 +292,7 @@ export function RGB_to_HWB(rgb: number[]) {
  * @param lab - [L, a, b] where L ∈ [0, 100], a ∈ [-125, 125], b ∈ [-125, 125]
  * @returns [X, Y, Z] in range 0–1
  */
-export function LAB_to_XYZD50([L, a, b]: number[]) {
+export function labToXyzd50([L, a, b]: number[]) {
     const D50 = [0.3457 / 0.3585, 1, (1 - 0.3457 - 0.3585) / 0.3585];
     const κ = 24389 / 27,
         ε = 216 / 24389;
@@ -313,7 +313,7 @@ export function LAB_to_XYZD50([L, a, b]: number[]) {
  * @param xyz - [X, Y, Z] in range 0–1
  * @returns [L, a, b] where L ∈ [0, 100], a ∈ [-125, 125], b ∈ [-125, 125]
  */
-export function XYZD50_to_LAB(xyz: number[]) {
+export function xyzd50ToLab(xyz: number[]) {
     const D50 = [0.3457 / 0.3585, 1, (1 - 0.3457 - 0.3585) / 0.3585];
     const κ = 24389 / 27,
         ε = 216 / 24389;
@@ -328,7 +328,7 @@ export function XYZD50_to_LAB(xyz: number[]) {
  * @param [L, C, H] - L ∈ [0, 100], C ∈ [0, 150], H ∈ [0, 360]
  * @returns [L, a, b] where a ∈ [-125, 125], b ∈ [-125, 125]
  */
-export function LCH_to_LAB([L, C, H]: number[]) {
+export function lchToLab([L, C, H]: number[]) {
     return [L, C * Math.cos((H * Math.PI) / 180), C * Math.sin((H * Math.PI) / 180)];
 }
 
@@ -338,7 +338,7 @@ export function LCH_to_LAB([L, C, H]: number[]) {
  * @param [L, a, b] - L ∈ [0, 100], a ∈ [-125, 125], b ∈ [-125, 125]
  * @returns [L, C, H] where L ∈ [0, 100], C ∈ [0, 150], H ∈ [0, 360]
  */
-export function LAB_to_LCH([L, a, b]: number[]) {
+export function labToLch([L, a, b]: number[]) {
     const epsilon = 0.0015;
     const C = Math.hypot(a, b);
     let H = (Math.atan2(b, a) * 180) / Math.PI;
@@ -352,7 +352,7 @@ export function LAB_to_LCH([L, a, b]: number[]) {
  * @param [L, a, b] - L ∈ [0, 1], a ∈ [-0.4, 0.4], b ∈ [-0.4, 0.4]
  * @returns [X, Y, Z] in range 0–1
  */
-export function OKLAB_to_XYZD65(oklab: number[]) {
+export function oklabToXyzd65(oklab: number[]) {
     const { LMS_TO_XYZD65, OKLAB_TO_LMS } = Matrices;
     const LMSnl = multiplyMatrices(OKLAB_TO_LMS, oklab);
     return multiplyMatrices(
@@ -367,7 +367,7 @@ export function OKLAB_to_XYZD65(oklab: number[]) {
  * @param [X, Y, Z] - each ∈ [0, 1]
  * @returns [L, a, b] where L ∈ [0, 1], a ∈ [-0.4, 0.4], b ∈ [-0.4, 0.4]
  */
-export function XYZD65_to_OKLAB(xyz: number[]) {
+export function xyzd65ToOklab(xyz: number[]) {
     const { XYZD65_TO_LMS, LMS_TO_OKLAB } = Matrices;
     const LMS = multiplyMatrices(XYZD65_TO_LMS, xyz);
     return multiplyMatrices(LMS_TO_OKLAB, LMS.map(Math.cbrt));
@@ -379,7 +379,7 @@ export function XYZD65_to_OKLAB(xyz: number[]) {
  * @param [L, C, H] - L ∈ [0, 1], C ∈ [0, 0.4], H ∈ [0, 360]
  * @returns [L, a, b] where a ∈ [-0.4, 0.4], b ∈ [-0.4, 0.4]
  */
-export function OKLCH_to_OKLAB([L, C, H]: number[]) {
+export function oklchToOklab([L, C, H]: number[]) {
     return [L, C * Math.cos((H * Math.PI) / 180), C * Math.sin((H * Math.PI) / 180)];
 }
 
@@ -389,7 +389,7 @@ export function OKLCH_to_OKLAB([L, C, H]: number[]) {
  * @param [L, a, b] - L ∈ [0, 1], a ∈ [-0.4, 0.4], b ∈ [-0.4, 0.4]
  * @returns [L, C, H] where C ∈ [0, 0.4], H ∈ [0, 360]
  */
-export function OKLAB_to_OKLCH([L, a, b]: number[]) {
+export function oklabToOklch([L, a, b]: number[]) {
     const epsilon = 0.000004;
     const C = Math.hypot(a, b);
     let H = (Math.atan2(b, a) * 180) / Math.PI;
@@ -558,8 +558,8 @@ export const colorModels = {
             alpha: { index: 3, value: "alpha-value", precision: 3 },
         },
         bridge: "xyz-d65",
-        toBridge: RGB_to_XYZD65,
-        fromBridge: XYZD65_to_RGB,
+        toBridge: rgbToXyzd65,
+        fromBridge: xyzd65ToRgb,
     },
     hsl: {
         supportsLegacy: true,
@@ -571,8 +571,8 @@ export const colorModels = {
             alpha: { index: 3, value: "alpha-value", precision: 3 },
         },
         bridge: "rgb",
-        toBridge: HSL_to_RGB,
-        fromBridge: RGB_to_HSL,
+        toBridge: hslToRgb,
+        fromBridge: rgbToHsl,
     },
     hwb: {
         components: {
@@ -582,8 +582,8 @@ export const colorModels = {
             alpha: { index: 3, value: "alpha-value", precision: 3 },
         },
         bridge: "rgb",
-        toBridge: HWB_to_RGB,
-        fromBridge: RGB_to_HWB,
+        toBridge: hwbToRgb,
+        fromBridge: rgbToHwb,
     },
     lab: {
         targetGamut: null,
@@ -594,8 +594,8 @@ export const colorModels = {
             alpha: { index: 3, value: "alpha-value", precision: 3 },
         },
         bridge: "xyz-d50",
-        toBridge: LAB_to_XYZD50,
-        fromBridge: XYZD50_to_LAB,
+        toBridge: labToXyzd50,
+        fromBridge: xyzd50ToLab,
     },
     lch: {
         targetGamut: null,
@@ -606,8 +606,8 @@ export const colorModels = {
             alpha: { index: 3, value: "alpha-value", precision: 3 },
         },
         bridge: "lab",
-        toBridge: LCH_to_LAB,
-        fromBridge: LAB_to_LCH,
+        toBridge: lchToLab,
+        fromBridge: labToLch,
     },
     oklab: {
         targetGamut: null,
@@ -618,8 +618,8 @@ export const colorModels = {
             alpha: { index: 3, value: "alpha-value", precision: 3 },
         },
         bridge: "xyz-d65",
-        toBridge: OKLAB_to_XYZD65,
-        fromBridge: XYZD65_to_OKLAB,
+        toBridge: oklabToXyzd65,
+        fromBridge: xyzd65ToOklab,
     },
     oklch: {
         targetGamut: null,
@@ -630,8 +630,8 @@ export const colorModels = {
             alpha: { index: 3, value: "alpha-value", precision: 3 },
         },
         bridge: "oklab",
-        toBridge: OKLCH_to_OKLAB,
-        fromBridge: OKLAB_to_OKLCH,
+        toBridge: oklchToOklab,
+        fromBridge: oklabToOklch,
     },
     ...colorSpaces,
 } as const;

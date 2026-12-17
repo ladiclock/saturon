@@ -1,10 +1,10 @@
 import { config } from "./config.js";
 import { convert } from "./convert.js";
 import { ColorModel, colorModels, ColorSpace, colorSpaces } from "./converters.js";
-import { FitMethod } from "./fitMethods.js";
+import { FitMethod } from "./fit.js";
 import { getLayout } from "./layout.js";
 import { ColorData } from "./syntax.js";
-import { toArray } from "./toArray.js";
+import { serializeArray } from "./serialize-array.js";
 
 export type InGamutOptions = {
     /** Floating-point tolerance (defaults to the value of `EPSILON` in `"saturon/constants"`). */
@@ -17,7 +17,7 @@ export type ToGamutOptions = {
 
 function toNormArray(color: ColorData, model: ColorModel): number[] {
     const coords = convert(color, model);
-    return toArray({ model, coords }, { fit: "none", precision: null });
+    return serializeArray({ model, coords }, { fit: "none", precision: null });
 }
 
 export function inGamut(color: ColorData, gamut: ColorSpace | string, options: InGamutOptions = {}): boolean {
@@ -43,6 +43,6 @@ export function toGamut(color: ColorData, gamut: ColorSpace, options: ToGamutOpt
     if (gamut in colorSpaces === false) throw new Error(`Unsupported color gamut: '${gamut}'.`);
 
     const converted = convert(color, gamut);
-    const fitted = toArray({ model: color.model, coords: converted }, { fit: method, precision: null });
+    const fitted = serializeArray({ model: color.model, coords: converted }, { fit: method, precision: null });
     return convert({ model: gamut, coords: fitted }, color.model);
 }

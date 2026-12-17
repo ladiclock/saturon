@@ -1,4 +1,4 @@
-import { MixOptions } from "./colorMix.js";
+import { MixOptions } from "./mix.js";
 import { ColorModel } from "./converters.js";
 import { interpolate } from "./interpolate.js";
 import { ColorData } from "./syntax.js";

@@ -1,4 +1,4 @@
-import { NamedColor } from "./namedColors.js";
+import { NamedColor } from "./named-colors.js";
 import { shortcuts } from "./shortcuts.js";
 import { parseNode, tokenize, validateTokens, ColorData } from "./syntax.js";
 

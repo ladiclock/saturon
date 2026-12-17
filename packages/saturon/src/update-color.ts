@@ -1,7 +1,7 @@
 import { ColorModel, colorModels, Component } from "./converters.js";
 import { getLayout } from "./layout.js";
 import { ColorData } from "./syntax.js";
-import { normalizeComponentValue } from "./toArray.js";
+import { normalizeComponentValue } from "./serialize-array.js";
 
 /* eslint-disable no-unused-vars */
 export type ColorUpdateValues<M extends ColorModel = ColorModel> =

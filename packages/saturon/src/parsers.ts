@@ -1,12 +1,12 @@
 import { parseCalcExpression, parseHue, parsePercent } from "./calc.js";
-import { parseColorMixFunction } from "./colorMix.js";
+import { parseColorMixFunction } from "./mix.js";
 import { config } from "./config.js";
 import { convert } from "./convert.js";
 import { ColorModel, ColorModelConverter, colorModels, colorSpaces, ComponentDefinition } from "./converters.js";
-import { resolveDeviceCmyk } from "./deviceCmyk.js";
+import { resolveDeviceCmyk } from "./cmyk.js";
 import { ColorData, parseNode, ParseNode } from "./syntax.js";
-import { normalizeComponentValue } from "./toArray.js";
-import { toObject } from "./toObject.js";
+import { normalizeComponentValue } from "./serialize-array.js";
+import { serializeObject } from "./serialize-object.js";
 
 /**
  * Extracts the first usable token value from a parse tree node.
@@ -136,7 +136,7 @@ export function createRelativeColorParser(model: ColorModel, componentKeys: [str
 
         const convertedCoords = convert(origin, model);
 
-        const baseEnv = toObject({ model, coords: convertedCoords }, { fit: "none", precision: null });
+        const baseEnv = serializeObject({ model, coords: convertedCoords }, { fit: "none", precision: null });
 
         const c1 = evaluateComponent(t[4], config[componentKeys[0]].value, baseEnv);
         const c2 = evaluateComponent(t[5], config[componentKeys[1]].value, baseEnv);
@@ -169,7 +169,7 @@ export function createRelativeColorFunctionParser(node: ParseNode) {
     const targetModel = (Array.isArray(spaceNode.value) ? spaceNode.value[0]?.value : spaceNode.value) as ColorModel;
 
     const targetCoords = convert(origin, targetModel);
-    const baseEnv = toObject({ model: targetModel, coords: targetCoords }, { fit: "none", precision: null });
+    const baseEnv = serializeObject({ model: targetModel, coords: targetCoords }, { fit: "none", precision: null });
 
     const c1 = evaluateComponent(t[5], [0, 1], baseEnv);
     const c2 = evaluateComponent(t[6], [0, 1], baseEnv);
@@ -309,7 +309,7 @@ export const parsers = (() => {
             const origin = parseNode(colorNode);
             if (!origin) throw new Error("Missing or invalid origin color in alpha() function");
 
-            const baseEnv = toObject(origin, { fit: "none", precision: null });
+            const baseEnv = serializeObject(origin, { fit: "none", precision: null });
 
             const alphaNode = children.find(
                 (c, idx) => c.type === "<alpha-value>" || (idx === 5 && c.type === "literal" && c.value === "none")

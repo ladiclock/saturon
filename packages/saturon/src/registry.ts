@@ -12,9 +12,9 @@ import {
 } from "./converters.js";
 import { grammarMap, parseExpression, parseNode, ParseNode } from "./syntax.js";
 import { parsers, bindColorFunctionParsers, bindColorSpaceParsers } from "./parsers.js";
-import { FitFunction, FitMethod, fitMethods } from "./fitMethods.js";
+import { FitFunction, FitMethod, fitMethods } from "./fit.js";
 import { ColorFormatter, createColorFormatter, formatters, GrammarRuleSpec, OutputType } from "./formatters.js";
-import { NamedColor, namedColors } from "./namedColors.js";
+import { NamedColor, namedColors } from "./named-colors.js";
 import { Shortcut, shortcuts } from "./shortcuts.js";
 import { generateColorFunctionGrammar, generateColorSpaceGrammar } from "./grammar.js";
 import { validators } from "./validators.js";

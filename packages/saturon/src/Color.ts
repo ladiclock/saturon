@@ -1,20 +1,20 @@
 import { ColorModel, ColorSpace, Component } from "./converters.js";
 import { config, Config, configure } from "./config.js";
-import { NamedColor } from "./namedColors.js";
+import { NamedColor } from "./named-colors.js";
 import { ComponentOptions, FormattingOptions, OutputType } from "./formatters.js";
-import { mixColors, MixItem, MixOptions } from "./colorMix.js";
+import { mixColors, MixItem, MixOptions } from "./mix.js";
 import { register, RegistererFn, RegistererType, unregister, UnregistererFn } from "./registry.js";
 import { parse } from "./parse.js";
-import { format } from "./format.js";
+import { serialize } from "./serialize.js";
 import { convert } from "./convert.js";
-import { deltaE2000, deltaE76, deltaE94, deltaEOK } from "./deltaE.js";
+import { deltaE2000, deltaE76, deltaE94, deltaEOK } from "./difference.js";
 import { inGamut, InGamutOptions, toGamut, ToGamutOptions } from "./gamut.js";
 import { contrast } from "./contrast.js";
 import { random, RandomOptions } from "./random.js";
-import { toArray } from "./toArray.js";
-import { toObject } from "./toObject.js";
-import { isValid, IsValidOptions } from "./isValid.js";
-import { ColorUpdateValues, updateColor } from "./updateColor.js";
+import { serializeArray } from "./serialize-array.js";
+import { serializeObject } from "./serialize-object.js";
+import { isValid, IsValidOptions } from "./validation.js";
+import { ColorUpdateValues, updateColor } from "./update-color.js";
 import { interpolate } from "./interpolate.js";
 import { scale, ScaleOptions } from "./scale.js";
 import { get, Getter, getters } from "./getters.js";
@@ -320,7 +320,7 @@ export class Color<M extends ColorModel = ColorModel> {
     to(type: string, options?: FormattingOptions): string; // eslint-disable-line no-unused-vars
     to(type: OutputType, options?: FormattingOptions): string; // eslint-disable-line no-unused-vars
     to(type: OutputType | (string & {}), options: FormattingOptions = {}): string | undefined {
-        return format(this, type, options);
+        return serialize(this, type, options);
     }
 
     /**
@@ -342,7 +342,7 @@ export class Color<M extends ColorModel = ColorModel> {
      * @returns The formatted color string.
      */
     toString(options: FormattingOptions = {}): string {
-        return format(this, this.model, options) as string;
+        return serialize(this, this.model, options) as string;
     }
 
     /**
@@ -354,7 +354,7 @@ export class Color<M extends ColorModel = ColorModel> {
      */
     // eslint-disable-next-line no-unused-vars
     toObject(options: ComponentOptions = {}): { [key in Component<M>]: number } {
-        return toObject(this, options);
+        return serializeObject(this, options);
     }
 
     /**
@@ -365,7 +365,7 @@ export class Color<M extends ColorModel = ColorModel> {
      * @throws If the model has no defined components.
      */
     toArray(options: ComponentOptions = {}): number[] {
-        return toArray(this, options);
+        return serializeArray(this, options);
     }
 
     /**
@@ -430,7 +430,7 @@ export class Color<M extends ColorModel = ColorModel> {
      */
     fit(options: Omit<ComponentOptions, "fit"> & { method?: ComponentOptions["fit"] } = {}): Color<M> {
         const { method = config.defaults.fit, precision } = options;
-        const fitted = toArray(this, { fit: method, precision });
+        const fitted = serializeArray(this, { fit: method, precision });
         return new Color(this.model, fitted);
     }
 

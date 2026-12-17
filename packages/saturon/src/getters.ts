@@ -1,9 +1,9 @@
-import { HueInterpolationMethod } from "./colorMix.js";
+import { HueInterpolationMethod } from "./mix.js";
 import { ColorModel, colorModels, ColorSpace, colorSpaces, Component } from "./converters.js";
-import { FitMethod, fitMethods } from "./fitMethods.js";
+import { FitMethod, fitMethods } from "./fit.js";
 import { formatters, OutputType } from "./formatters.js";
-import { NamedColor, namedColors } from "./namedColors.js";
-import { SystemColor, systemColors } from "./systemColors.js";
+import { NamedColor, namedColors } from "./named-colors.js";
+import { SystemColor, systemColors } from "./system-colors.js";
 
 /** Base static getters */
 const staticGetters = {

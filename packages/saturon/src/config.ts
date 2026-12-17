@@ -1,5 +1,5 @@
-import { FitMethod } from "./fitMethods.js";
-import { systemColors } from "./systemColors.js";
+import { FitMethod } from "./fit.js";
+import { systemColors } from "./system-colors.js";
 
 /** The rendering intent for a color profile, used by `device-cmyk()` and `@color-profile`. */
 export type RenderingIntent = "relative-colorimetric" | "absolute-colorimetric" | "perceptual" | "saturation";

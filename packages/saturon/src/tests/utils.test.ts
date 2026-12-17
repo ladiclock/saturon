@@ -1,10 +1,10 @@
 import { parse } from "../parse.js";
 import { convert } from "../convert.js";
-import { format } from "../format.js";
+import { serialize } from "../serialize.js";
 import { configure } from "../config.js";
-import { isValid } from "../isValid.js";
-import { toArray } from "../toArray.js";
-import { toObject } from "../toObject.js";
+import { isValid } from "../validation.js";
+import { serializeArray } from "../serialize-array.js";
+import { serializeObject } from "../serialize-object.js";
 import { inGamut, toGamut } from "../gamut.js";
 import { random } from "../random.js";
 import { ColorModel } from "../converters.js";
@@ -60,18 +60,18 @@ describe("Utilities", () => {
         ];
 
         cases.forEach(([input, expected]) => {
-            expect(toArray(parse(input), { fit: "clip", precision: undefined })).toEqual(expected);
+            expect(serializeArray(parse(input), { fit: "clip", precision: undefined })).toEqual(expected);
         });
     });
 
     it("should convert HEX color to RGB string", () => {
-        expect(format(parse("#ff5733"), "rgb")).toBe("rgb(255 87 51)");
+        expect(serialize(parse("#ff5733"), "rgb")).toBe("rgb(255 87 51)");
     });
 
     it("should convert between models", () => {
         const rgb = parse("rgb(0, 0, 255)");
         const converted = convert(rgb, "hsl");
-        const { h } = toObject<"hsl">({ model: "hsl", coords: converted }, { fit: "clip" });
+        const { h } = serializeObject<"hsl">({ model: "hsl", coords: converted }, { fit: "clip" });
         expect(h > 60 && h < 300).toBe(true);
 
         expect(() => convert(parse("rgb(255, 255, 255)"), "invalidModel" as ColorModel)).toThrow();
@@ -82,29 +82,29 @@ describe("Utilities", () => {
         const oklab = parse("oklab(0.18751241 0.22143 -0.398685234 / 0.5432)");
         const xyz = parse("color(xyz 1.4 0.3 -0.2)");
 
-        expect(format(hsl, "hsl", { legacy: true })).toBe("hsla(339, 83%, 46%, 0.5)");
-        expect(format(hsl, "hsl", { units: true })).toBe("hsl(339deg 83% 46% / 0.5)");
-        expect(format(oklab, "oklab", { precision: 1 })).toBe("oklab(0.2 0.2 -0.4 / 0.5)");
-        expect(format(oklab, "oklab", { precision: undefined })).toBe("oklab(0.18751 0.22143 -0.39869 / 0.543)");
-        expect(format(oklab, "oklab", { precision: null })).toBe("oklab(0.18751241 0.22143 -0.398685234 / 0.5432)");
-        expect(format(xyz, "xyz", { fit: "none" })).toBe("color(xyz 1.4 0.3 -0.2)");
+        expect(serialize(hsl, "hsl", { legacy: true })).toBe("hsla(339, 83%, 46%, 0.5)");
+        expect(serialize(hsl, "hsl", { units: true })).toBe("hsl(339deg 83% 46% / 0.5)");
+        expect(serialize(oklab, "oklab", { precision: 1 })).toBe("oklab(0.2 0.2 -0.4 / 0.5)");
+        expect(serialize(oklab, "oklab", { precision: undefined })).toBe("oklab(0.18751 0.22143 -0.39869 / 0.543)");
+        expect(serialize(oklab, "oklab", { precision: null })).toBe("oklab(0.18751241 0.22143 -0.398685234 / 0.5432)");
+        expect(serialize(xyz, "xyz", { fit: "none" })).toBe("color(xyz 1.4 0.3 -0.2)");
     });
 
     it("should output array and object with different options", () => {
         const oklab = parse("oklab(0.18751241 0.22143 -0.398685234 / 0.5432)");
         const xyz = parse("color(xyz 1.4 0.3 -0.2)");
 
-        expect(toArray(oklab, { precision: 1 })).toEqual([0.2, 0.2, -0.4, 0.5]);
-        expect(toArray(oklab, { precision: null })).toEqual([0.18751241, 0.22143, -0.398685234, 0.5432]);
-        expect(toArray(xyz, { fit: "none" })).toEqual([1.4, 0.3, -0.2, 1]);
+        expect(serializeArray(oklab, { precision: 1 })).toEqual([0.2, 0.2, -0.4, 0.5]);
+        expect(serializeArray(oklab, { precision: null })).toEqual([0.18751241, 0.22143, -0.398685234, 0.5432]);
+        expect(serializeArray(xyz, { fit: "none" })).toEqual([1.4, 0.3, -0.2, 1]);
 
-        expect(toObject(oklab, { precision: 1 })).toEqual({ l: 0.2, a: 0.2, b: -0.4, alpha: 0.5 });
-        expect(toObject(xyz, { fit: "none" })).toEqual({ x: 1.4, y: 0.3, z: -0.2, alpha: 1 });
+        expect(serializeObject(oklab, { precision: 1 })).toEqual({ l: 0.2, a: 0.2, b: -0.4, alpha: 0.5 });
+        expect(serializeObject(xyz, { fit: "none" })).toEqual({ x: 1.4, y: 0.3, z: -0.2, alpha: 1 });
     });
 
     it("should handle none, calc(NaN) and calc(infinity) components", () => {
-        expect(format(parse("hsl(none calc(NaN) 50%)"), "hsl")).toBe("hsl(0 0 50)");
-        expect(format(parse("hsl(calc(infinity) calc(-infinity) 50%)"), "hsl")).toBe("hsl(0 0 50)");
+        expect(serialize(parse("hsl(none calc(NaN) 50%)"), "hsl")).toBe("hsl(0 0 50)");
+        expect(serialize(parse("hsl(calc(infinity) calc(-infinity) 50%)"), "hsl")).toBe("hsl(0 0 50)");
     });
 
     it("should parse deeply nested colors", () => {
@@ -143,9 +143,9 @@ describe("Utilities", () => {
         const color = { model: "srgb" as ColorModel, coords: [1.2, -0.3, 0.5, 1] };
         const epsilon = 1e-5;
 
-        const clip = toArray(color, { fit: "clip" });
-        const chroma = toArray(color, { fit: "chroma-reduction" });
-        const css = toArray(color, { fit: "css-gamut-map" });
+        const clip = serializeArray(color, { fit: "clip" });
+        const chroma = serializeArray(color, { fit: "chroma-reduction" });
+        const css = serializeArray(color, { fit: "css-gamut-map" });
 
         expect(clip).toEqual([1, 0, 0.5, 1]);
         expect(chroma.every((c) => c >= 0 - epsilon && c <= 1 + epsilon)).toBe(true);
@@ -175,7 +175,7 @@ describe("Utilities", () => {
 
         for (let i = 0; i < 1000; i++) {
             const type = types[Math.floor(Math.random() * types.length)];
-            const str = format(random(), type);
+            const str = serialize(random(), type);
             expect(isValid(str as string)).toBe(true);
         }
     });
@@ -184,13 +184,13 @@ describe("Utilities", () => {
         const lightDark = "light-dark(red, blue)";
         const systemColor = "LinkText";
 
-        expect(format(parse(lightDark), "named-color")).toBe("red");
-        expect(format(parse(systemColor), "rgb")).toBe("rgb(0 0 255)");
+        expect(serialize(parse(lightDark), "named-color")).toBe("red");
+        expect(serialize(parse(systemColor), "rgb")).toBe("rgb(0 0 255)");
 
         configure({ theme: "dark" });
 
-        expect(format(parse(lightDark), "named-color")).toBe("blue");
-        expect(format(parse(systemColor), "rgb")).toBe("rgb(0 128 255)");
+        expect(serialize(parse(lightDark), "named-color")).toBe("blue");
+        expect(serialize(parse(systemColor), "rgb")).toBe("rgb(0 128 255)");
 
         configure({
             systemColors: {
@@ -201,7 +201,7 @@ describe("Utilities", () => {
             },
         });
 
-        expect(format(parse(systemColor), "rgb")).toBe("rgb(50 150 250)");
+        expect(serialize(parse(systemColor), "rgb")).toBe("rgb(50 150 250)");
     });
 
     it("should route device-cmyk through a registered profile's toLab", () => {

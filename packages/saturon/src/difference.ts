@@ -1,16 +1,16 @@
 import { convert } from "./convert.js";
 import { ColorModel } from "./converters.js";
 import { ColorData } from "./syntax.js";
-import { toArray } from "./toArray.js";
+import { serializeArray } from "./serialize-array.js";
 
 function toNormArray(color: ColorData, model: ColorModel): number[] {
     const coords = convert(color, model);
-    return toArray({ model, coords }, { fit: "none", precision: null });
+    return serializeArray({ model, coords }, { fit: "none", precision: null });
 }
 
-export function deltaEOK(color1: ColorData, color2: ColorData): number {
-    const [L1, a1, b1] = toNormArray(color1, "oklab");
-    const [L2, a2, b2] = toNormArray(color2, "oklab");
+export function deltaEOK(reference: ColorData, sample: ColorData): number {
+    const [L1, a1, b1] = toNormArray(reference, "oklab");
+    const [L2, a2, b2] = toNormArray(sample, "oklab");
 
     const ΔL = L1 - L2;
     const ΔA = a1 - a2;
@@ -20,9 +20,9 @@ export function deltaEOK(color1: ColorData, color2: ColorData): number {
     return distance * 100;
 }
 
-export function deltaE76(color1: ColorData, color2: ColorData): number {
-    const [L1, a1, b1] = toNormArray(color1, "lab");
-    const [L2, a2, b2] = toNormArray(color2, "lab");
+export function deltaE76(reference: ColorData, sample: ColorData): number {
+    const [L1, a1, b1] = toNormArray(reference, "lab");
+    const [L2, a2, b2] = toNormArray(sample, "lab");
 
     const ΔL = L1 - L2;
     const ΔA = a1 - a2;
@@ -31,9 +31,9 @@ export function deltaE76(color1: ColorData, color2: ColorData): number {
     return Math.hypot(ΔL, ΔA, ΔB);
 }
 
-export function deltaE94(color1: ColorData, color2: ColorData): number {
-    const [L1, a1, b1] = toNormArray(color1, "lab");
-    const [L2, a2, b2] = toNormArray(color2, "lab");
+export function deltaE94(reference: ColorData, sample: ColorData): number {
+    const [L1, a1, b1] = toNormArray(reference, "lab");
+    const [L2, a2, b2] = toNormArray(sample, "lab");
 
     const ΔL = L1 - L2;
     const ΔA = a1 - a2;
@@ -56,9 +56,9 @@ export function deltaE94(color1: ColorData, color2: ColorData): number {
     return Math.sqrt((ΔL / kL) ** 2 + (ΔC / (kC * sC)) ** 2 + (ΔH / (kH * sH)) ** 2);
 }
 
-export function deltaE2000(color1: ColorData, color2: ColorData): number {
-    const [L1, a1, b1] = toNormArray(color1, "lab");
-    const [L2, a2, b2] = toNormArray(color2, "lab");
+export function deltaE2000(reference: ColorData, sample: ColorData): number {
+    const [L1, a1, b1] = toNormArray(reference, "lab");
+    const [L2, a2, b2] = toNormArray(sample, "lab");
 
     const π = Math.PI,
         d2r = π / 180,

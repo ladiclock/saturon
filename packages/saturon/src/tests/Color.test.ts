@@ -1,6 +1,6 @@
 import { Color } from "../Color.js";
 import { type Component } from "../converters.js";
-import { type FitMethod } from "../fitMethods.js";
+import { type FitMethod } from "../fit.js";
 
 describe("Color", () => {
     it("should define a Color instance in different ways", () => {

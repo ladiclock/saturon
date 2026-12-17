@@ -1,8 +1,8 @@
 import { colorModels } from "./converters.js";
 import { ColorModel } from "./converters.js";
-import { FitMethod } from "./fitMethods.js";
-import { format } from "./format.js";
-import { isValid } from "./isValid.js";
+import { FitMethod } from "./fit.js";
+import { serialize } from "./serialize.js";
+import { isValid } from "./validation.js";
 import { parse } from "./parse.js";
 
 /** Context handed to computed-value rules. */
@@ -38,7 +38,7 @@ export const computedRules: ComputedRule[] = [
         priority: 100,
         test: ({ input }) => isValid(input, { rule: "<alpha()>" }),
         compute: ({ model, coords }) =>
-            format({ model, coords }, "srgb", {
+            serialize({ model, coords }, "srgb", {
                 normalized: false,
                 fit: "none" as FitMethod,
             }) as string,
@@ -48,7 +48,7 @@ export const computedRules: ComputedRule[] = [
         priority: 90,
         test: ({ input }) => isValid(input, { rule: "<color-mix()>" }),
         compute: ({ model, coords }) =>
-            format({ model, coords }, colorModels[model].bridge === "rgb" ? "srgb" : model, {
+            serialize({ model, coords }, colorModels[model].bridge === "rgb" ? "srgb" : model, {
                 legacy: true,
                 units: false,
                 normalized: false,
@@ -60,7 +60,7 @@ export const computedRules: ComputedRule[] = [
         priority: 80,
         test: ({ input }) => isValid(input, { rule: "<relative-color-syntax>" }),
         compute: ({ model, coords }) =>
-            format({ model, coords }, model === "rgb" || colorModels[model].bridge === "rgb" ? "srgb" : model, {
+            serialize({ model, coords }, model === "rgb" || colorModels[model].bridge === "rgb" ? "srgb" : model, {
                 legacy: true,
                 units: false,
                 normalized: false,
@@ -72,7 +72,7 @@ export const computedRules: ComputedRule[] = [
         priority: 70,
         test: ({ model, coords }) => colorModels[model].bridge === "rgb" && !coords.some((c) => isNaN(c)),
         compute: ({ model, coords }) =>
-            format({ model, coords }, "rgb", {
+            serialize({ model, coords }, "rgb", {
                 legacy: true,
                 units: false,
                 normalized: false,
@@ -84,7 +84,7 @@ export const computedRules: ComputedRule[] = [
         priority: -Infinity,
         test: () => true,
         compute: ({ model, coords }) =>
-            format({ model, coords }, model, {
+            serialize({ model, coords }, model, {
                 legacy: true,
                 units: false,
                 normalized: false,

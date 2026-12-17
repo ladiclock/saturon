@@ -3,11 +3,11 @@ import { convert } from "./convert.js";
 import { ColorModel, colorModels } from "./converters.js";
 import { ComponentOptions, formatters, FormattingOptions, OutputType } from "./formatters.js";
 import { ColorData } from "./syntax.js";
-import { toArray } from "./toArray.js";
+import { serializeArray } from "./serialize-array.js";
 
 function toNormArray(color: ColorData, target: ColorModel, options: ComponentOptions): number[] {
     const coords = target === color.model ? color.coords : convert(color, target);
-    return toArray({ model: target, coords }, options);
+    return serializeArray({ model: target, coords }, options);
 }
 
 /**
@@ -17,7 +17,7 @@ function toNormArray(color: ColorData, target: ColorModel, options: ComponentOpt
  * @param options - Optional settings for legacy syntax, fitting method, precision, and unit suffixes.
  * @returns A string representation of the color in the specified format, or `undefined` if formatting fails.
  */
-export function format(
+export function serialize(
     color: ColorData,
     to: OutputType | (string & {}),
     options: FormattingOptions = {}

@@ -1,4 +1,4 @@
-import { mixColors, MixItem, MixOptions } from "./colorMix.js";
+import { mixColors, MixItem, MixOptions } from "./mix.js";
 import { ColorData } from "./syntax.js";
 
 /**

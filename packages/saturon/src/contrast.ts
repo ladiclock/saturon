@@ -1,10 +1,10 @@
 import { convert } from "./convert.js";
 import { ColorData } from "./syntax.js";
-import { toArray } from "./toArray.js";
+import { serializeArray } from "./serialize-array.js";
 
 function toXYZArray(color: ColorData): number[] {
     const coords = convert(color, "xyz-d65");
-    return toArray({ model: "xyz-d65", coords }, { fit: "none", precision: null });
+    return serializeArray({ model: "xyz-d65", coords }, { fit: "none", precision: null });
 }
 
 export function contrast(color1: ColorData, color2: ColorData): number {

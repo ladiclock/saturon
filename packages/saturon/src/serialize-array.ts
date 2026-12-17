@@ -1,6 +1,6 @@
 import { config } from "./config.js";
 import { ComponentDefinition } from "./converters.js";
-import { applyPrecision, fit } from "./fitMethods.js";
+import { applyPrecision, fit } from "./fit.js";
 import { ComponentOptions } from "./formatters.js";
 import { getLayout } from "./layout.js";
 import { ColorData } from "./syntax.js";
@@ -31,7 +31,7 @@ export function normalizeComponentValue(
  * @returns An array of normalized component values, including alpha if applicable.
  * @throws If the color model does not have defined components.
  */
-export function toArray(color: ColorData, options: ComponentOptions = {}): number[] {
+export function serializeArray(color: ColorData, options: ComponentOptions = {}): number[] {
     const { fit: method = config.defaults.fit, precision, normalized = true } = options;
 
     const { model, coords } = color;

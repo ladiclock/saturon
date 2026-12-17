@@ -1,18 +1,18 @@
 import { config } from "./config.js";
 import { convert } from "./convert.js";
 import { ColorModel, ColorModelConverter, colorModels, ColorSpace } from "./converters.js";
-import { deltaEOK } from "./deltaE.js";
+import { deltaEOK } from "./difference.js";
 import { ComponentOptions } from "./formatters.js";
 import { inGamut } from "./gamut.js";
 import { get } from "./getters.js";
 import { getLayout } from "./layout.js";
 import { ColorData } from "./syntax.js";
-import { toArray } from "./toArray.js";
+import { serializeArray } from "./serialize-array.js";
 
 function toNormArray(color: ColorData, model: ColorModel): number[] {
     const coords = convert(color, model);
     const { alphaIndex } = getLayout(model);
-    const arr = toArray({ model, coords }, { fit: "none", precision: null });
+    const arr = serializeArray({ model, coords }, { fit: "none", precision: null });
     return alphaIndex !== -1 ? arr.filter((_, index) => index !== alphaIndex) : arr;
 }
 

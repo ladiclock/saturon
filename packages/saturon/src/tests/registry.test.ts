@@ -1,11 +1,11 @@
 import { Color } from "../Color.js";
 import { Matrices } from "../matrices.js";
 import { ColorModel, ColorModelConverter, colorModels, ColorSpace, multiplyMatrices } from "../converters.js";
-import { fit, FitMethod } from "../fitMethods.js";
+import { fit, FitMethod } from "../fit.js";
 import { parseNode, ParseNode } from "../syntax.js";
 import { inGamut } from "../gamut.js";
 import { convert } from "../convert.js";
-import { toArray } from "../toArray.js";
+import { serializeArray } from "../serialize-array.js";
 
 describe("Color registration system", () => {
     it("should register multiple custom named colors and convert correctly", () => {
@@ -670,7 +670,7 @@ describe("Color registration system", () => {
                     const color = { model, coords };
                     if (inGamut(color, targetGamut as ColorSpace)) return coords;
 
-                    const XYZ = toArray({ model: "xyz-d65", coords: convert(color, "xyz-d65") });
+                    const XYZ = serializeArray({ model: "xyz-d65", coords: convert(color, "xyz-d65") });
                     const cam = XYZ_to_CAM16(XYZ);
                     const c1 = 0.007,
                         c2 = 0.0228;
@@ -693,13 +693,13 @@ describe("Color registration system", () => {
 
                         const XYZ_s = CAM16_to_XYZ({ J: J_s, M: M_s, h: h_s });
 
-                        const candidateCoords = toArray({
+                        const candidateCoords = serializeArray({
                             model: model,
                             coords: convert({ model: "xyz-d65", coords: XYZ_s }, model),
                         });
                         const candidate = { model, coords: candidateCoords };
                         if (inGamut(candidate, targetGamut as ColorSpace)) {
-                            clippedCoords = toArray(candidate);
+                            clippedCoords = serializeArray(candidate);
                             break;
                         }
 
@@ -707,7 +707,7 @@ describe("Color registration system", () => {
                     }
 
                     if (!clippedCoords.length) {
-                        clippedCoords = fit({ model, coords: toArray(color).slice(0, 3) });
+                        clippedCoords = fit({ model, coords: serializeArray(color).slice(0, 3) });
                     }
 
                     return clippedCoords;

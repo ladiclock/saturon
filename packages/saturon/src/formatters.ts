@@ -1,8 +1,8 @@
 import { config } from "./config.js";
 import { ColorModel, ColorModelConverter, colorModels, colorSpaces } from "./converters.js";
 import { ParseNode } from "./syntax.js";
-import { FitMethod, applyPrecision, fit } from "./fitMethods.js";
-import { namedColors } from "./namedColors.js";
+import { FitMethod, applyPrecision, fit } from "./fit.js";
+import { namedColors } from "./named-colors.js";
 import { Validator } from "./validators.js";
 import { getLayout } from "./layout.js";
 
