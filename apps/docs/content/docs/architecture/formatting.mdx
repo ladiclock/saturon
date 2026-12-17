@@ -27,7 +27,7 @@ color.to("hex-color");
 // Returns: "#cc7aeb"
 ```
 
-### `format(colorData, toType)`
+### `serialize(colorData, toType)`
 
 The underlying utility that bypasses object instantiation overhead. It takes raw `ColorData`, processes it through the necessary conversion and formatting pipelines, and returns the final string.
 
@@ -61,7 +61,7 @@ For example, the `"hex-color"` formatter declares `"rgb"` as its bridge. If you 
 
 ## 3. The Execution Pipeline
 
-When `format()` is invoked, the data flows through a strict pipeline to ensure the output is physically accurate, mathematically precise, and syntactically correct.
+When `serialize()` is invoked, the data flows through a strict pipeline to ensure the output is physically accurate, mathematically precise, and syntactically correct.
 
 1. Routing & Conversion
    The engine checks if the color is already in the target format. If not, it leverages the conversion graph to translate the color into the formatter's designated `bridge` space, and then pushes it through the `fromBridge` method to get the final local coordinates.
@@ -70,4 +70,4 @@ When `format()` is invoked, the data flows through a strict pipeline to ensure t
 3. Component Normalization
    The constrained coordinates are processed by `normalizeComponentValue`. This step applies decimal precision rounding. It also checks the component definitions to determine if specific numbers require CSS units. If configured, it automatically appends `%` for percentage channels or `deg` for hue channels.
 4. Syntax Construction
-   Finally, the `format` method evaluates the target output type and constructs the string. It handles logic for modern CSS Level 4 syntax (space-separated, e.g., `hsl(250 50% 50% / 0.5)`), the `color()` function syntax (e.g., `color(display-p3 1 0 0)`), or falls back to legacy comma-separated syntax if explicitly requested and supported by the format.
+   Finally, the `serialize` method evaluates the target output type and constructs the string. It handles logic for modern CSS Level 4 syntax (space-separated, e.g., `hsl(250 50% 50% / 0.5)`), the `color()` function syntax (e.g., `color(display-p3 1 0 0)`), or falls back to legacy comma-separated syntax if explicitly requested and supported by the format.

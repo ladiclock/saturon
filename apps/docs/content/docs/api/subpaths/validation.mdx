@@ -1,16 +1,16 @@
 ---
-title: saturon/isValid
+title: saturon/validation
 description: Check whether a string or token sequence is a valid, parseable CSS color or satisfies a target grammar rule.
 ---
 
-The `saturon/isValid` subpath exposes the `isValid()` function to quickly test if a string or array of tokens represents a valid, parseable color without throwing errors or creating objects.
+The `saturon/validation` subpath exposes the `isValid()` function to quickly test if a string or array of tokens represents a valid, parseable color without throwing errors or creating objects.
 
 ## `isValid()` [#is-valid]
 
 Determines whether a color string (or token sequence) is syntactically valid and can be successfully parsed into color data. It supports restricting checks against specific CSS grammar rules or color types.
 
 ```ts
-import { isValid } from "saturon/isValid";
+import { isValid } from "saturon/validation";
 
 const valid = isValid("hsl(210 100% 50%)");
 console.log(valid); // true
@@ -52,7 +52,7 @@ A `boolean` indicating whether the input matches the specified rule (if provided
 ## Usage Example
 
 ```ts
-import { isValid } from "saturon/isValid";
+import { isValid } from "saturon/validation";
 
 // General validity check
 isValid("#ff5733"); // true

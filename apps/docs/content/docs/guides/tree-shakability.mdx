@@ -41,8 +41,8 @@ By importing only the specific utilities you need, your bundler can leave out ev
 ```ts
 import { parse } from "saturon/parse";
 import { convert } from "saturon/convert";
-import { updateColor } from "saturon/updateColor";
-import { format } from "saturon/format";
+import { updateColor } from "saturon/update-color";
+import { serialize } from "saturon/serialize";
 
 // 1. Parse the initial string into raw color data
 const raw = parse("red");
@@ -54,7 +54,7 @@ const lchCoords = convert(raw, "lch");
 const lighterLchCoords = updateColor({ model: "lch", coords: lchCoords }, { l: (l) => l + 20 });
 
 // 4. Serialize back to a CSS string
-const result = format({ model: "lch", coords: lighterLchCoords }, "lch");
+const result = serialize({ model: "lch", coords: lighterLchCoords }, "lch");
 
 console.log(result); // lch(...)
 ```
@@ -67,14 +67,14 @@ Because the subpaths are plain functions that take the color data as their first
 ```ts
 import { parse } from "saturon/parse";
 import { convert } from "saturon/convert";
-import { updateColor } from "saturon/updateColor";
-import { format } from "saturon/format";
+import { updateColor } from "saturon/update-color";
+import { serialize } from "saturon/serialize";
 
 const result = "red"
   |> parse(%)
   |> convert(%, "lch")
   |> updateColor({ model: "lch", coords: % }, { l: (l) => l + 20 })
-  |> format({ model: "lch", coords: % }, "lch");
+  |> serialize({ model: "lch", coords: % }, "lch");
 
 console.log(result); // lch(...)
 ```

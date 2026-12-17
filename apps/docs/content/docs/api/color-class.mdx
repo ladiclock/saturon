@@ -131,8 +131,8 @@ console.log(invalid); // false
 ```
 
 <Callout type="info">
-    This is a wrapper around the standalone `isValid()` function from `"saturon/isValid"`. [See `isValid()`
-    documentation](/docs/api/subpaths/is-valid) for details.
+    This is a wrapper around the standalone `isValid()` function from `"saturon/validation"`. [See `isValid()`
+    documentation](/docs/api/subpaths/validation#is-valid) for details.
 </Callout>
 
 ---
@@ -183,8 +183,8 @@ console.log(mixed); // result is equivalent to parsing the string "color-mix(in 
 ```
 
 <Callout type="info">
-    This is a wrapper around the standalone `mix()` function from `"saturon/colorMix"` to get the needed coordinates for
-    the returned `Color` instance. [See `mix()` documentation](/docs/api/subpaths/color-mix#mix) for details.
+    This is a wrapper around the standalone `mixColors()` function from `"saturon/mix"` to get the needed coordinates
+    for the returned `Color` instance. [See `mixColors()` documentation](/docs/api/subpaths/mix#mix-colors) for details.
 </Callout>
 
 ---
@@ -244,8 +244,8 @@ console.log(contrast); // ~21
 Calculates the basic CIE 1976 color difference (Euclidean distance in Lab space). 0 = identical, ~1 = Just Noticeable Difference (JND).
 
 <Callout type="info">
-    This is a wrapper around the standalone `deltaE76()` function from `"saturon/deltaE"`. [See `deltaE76()`
-    documentation](/docs/api/subpaths/delta-e#delta-e76) for details.
+    This is a wrapper around the standalone `deltaE76()` function from `"saturon/difference"`. [See `deltaE76()`
+    documentation](/docs/api/subpaths/difference#delta-e76) for details.
 </Callout>
 
 ---
@@ -255,8 +255,8 @@ Calculates the basic CIE 1976 color difference (Euclidean distance in Lab space)
 Calculates the CIE 1994 color difference, addressing perceptual non-uniformities with weighted improvements over standard Lab space.
 
 <Callout type="info">
-    This is a wrapper around the standalone `deltaE94()` function from `"saturon/deltaE"`. [See `deltaE94()`
-    documentation](/docs/api/subpaths/delta-e#delta-e94) for details.
+    This is a wrapper around the standalone `deltaE94()` function from `"saturon/difference"`. [See `deltaE94()`
+    documentation](/docs/api/subpaths/difference#delta-e94) for details.
 </Callout>
 
 ---
@@ -266,8 +266,8 @@ Calculates the CIE 1994 color difference, addressing perceptual non-uniformities
 Calculates the CIEDE2000 color difference, the most accurate CIE standard for addressing complex perceptual interactions.
 
 <Callout type="info">
-    This is a wrapper around the standalone `deltaE2000()` function from `"saturon/deltaE"`. [See `deltaE2000()`
-    documentation](/docs/api/subpaths/delta-e#delta-e2000) for details.
+    This is a wrapper around the standalone `deltaE2000()` function from `"saturon/difference"`. [See `deltaE2000()`
+    documentation](/docs/api/subpaths/difference#delta-e2000) for details.
 </Callout>
 
 ---
@@ -277,8 +277,8 @@ Calculates the CIEDE2000 color difference, the most accurate CIE standard for ad
 Calculates the OKLab color difference. Modern, highly accurate, and based on the perceptually uniform OKLab space. Scaled to match standard Delta E ranges.
 
 <Callout type="info">
-    This is a wrapper around the standalone `deltaEOK()` function from `"saturon/deltaE"`. [See `deltaEOK()`
-    documentation](/docs/api/subpaths/delta-e#delta-eok) for details.
+    This is a wrapper around the standalone `deltaEOK()` function from `"saturon/difference"`. [See `deltaEOK()`
+    documentation](/docs/api/subpaths/difference#delta-eok) for details.
 </Callout>
 
 ---
@@ -306,8 +306,8 @@ console.log(color.to("hsl", { units: true, precision: 2 })); // hsl(50deg 100% 3
 ```
 
 <Callout type="info">
-    This is a wrapper around the standalone `format()` function from `"saturon/format"`. [See `format()`
-    documentation](/docs/api/subpaths/format) for details.
+    This is a wrapper around the standalone `serialize()` function from `"saturon/serialize"`. [See `serialize()`
+    documentation](/docs/api/subpaths/serialize#serialize) for details.
 </Callout>
 
 ---
@@ -340,8 +340,8 @@ console.log(arr); // [255, 0, 0, 1]
 ```
 
 <Callout type="info">
-    This is a wrapper around the standalone `toArray()` function from `"saturon/toArray"`. [See `toArray()`
-    documentation](/docs/api/subpaths/to-array) for details.
+    This is a wrapper around the standalone `serializeArray()` function from `"saturon/serialize-array"`. [See
+    `serializeArray()` documentation](/docs/api/subpaths/serialize-array) for details.
 </Callout>
 
 ---
@@ -357,10 +357,10 @@ console.log(obj); // { r: 255, g: 0, b: 0, alpha: 1 }
 ```
 
 <Callout type="info" title="Note">
-    1. This is a wrapper around the standalone `toObject()` function from `"saturon/toObject"`. [See `toObject()`
-    documentation](/docs/api/subpaths/to-object) for details.
-    2. `toObject()` internally relies on `toArray()` to
-    retrieve component values. This means it inherits `toArray()`'s robust handling of special numeric cases, such as
+    1. This is a wrapper around the standalone `serializeObject()` function from `"saturon/serialize-object"`. [See `serializeObject()`
+    documentation](/docs/api/subpaths/serialize-object) for details.
+    2. `serializeObject()` internally relies on `serializeArray()` to
+    retrieve component values. This means it inherits `serializeArray()`'s robust handling of special numeric cases, such as
     `NaN` and `Infinity`, ensuring consistent and reliable output.
 
 </Callout>

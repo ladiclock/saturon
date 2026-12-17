@@ -1,19 +1,19 @@
 ---
-title: saturon/toArray
+title: saturon/serialize-array
 description: Export color component arrays with optional non-finite value normalization, gamut fitting, and precision options.
 ---
 
-The `saturon/toArray` subpath exports the `toArray()` function and the `normalizeComponentValue()` helper. It returns a color's component coordinates as a numeric array, with optional replacement of non-finite values, gamut fitting, and precision adjustments.
+The `saturon/serialize-array` subpath exports the `serializeArray()` function and the `normalizeComponentValue()` helper. It returns a color's component coordinates as a numeric array, with optional replacement of non-finite values, gamut fitting, and precision adjustments.
 
-## `toArray()` [#to-array]
+## `serializeArray()` [#serialize-array]
 
 Extracts component coordinates from a `ColorData` object. By default, it replaces non-finite channel values with component-appropriate values, applies gamut fitting and precision, and clamps alpha to `[0, 1]`.
 
 ```ts
-import { toArray } from "saturon/toArray";
+import { serializeArray } from "saturon/serialize-array";
 
 const color = { model: "rgb", coords: [300, -20, 150, 0.8555] };
-const array = toArray(color, { fit: "clip", precision: 2 });
+const array = serializeArray(color, { fit: "clip", precision: 2 });
 
 console.log(array); // [255, 0, 150, 0.86]
 ```
@@ -21,7 +21,7 @@ console.log(array); // [255, 0, 150, 0.86]
 ## Signature
 
 ```ts
-function toArray(color: ColorData, options?: ComponentOptions): number[];
+function serializeArray(color: ColorData, options?: ComponentOptions): number[];
 ```
 
 ### Parameters
@@ -47,10 +47,10 @@ An array of numbers containing fitted color coordinates in the model's native un
 
 ## `normalizeComponentValue()` [#normalize-component-value]
 
-A helper utility used internally by `toArray()` to resolve non-finite values into model-appropriate numeric bounds.
+A helper utility used internally by `serializeArray()` to resolve non-finite values into model-appropriate numeric bounds.
 
 ```ts
-import { normalizeComponentValue } from "saturon/toArray";
+import { normalizeComponentValue } from "saturon/serialize-array";
 
 // Resolves Infinity to max component value (360 for hue)
 const maxHue = normalizeComponentValue(Infinity, "hue"); // 360
@@ -89,12 +89,12 @@ function normalizeComponentValue(component: number, value: ComponentDefinition["
 ## Usage Example
 
 ```ts
-import { toArray } from "saturon/toArray";
+import { serializeArray } from "saturon/serialize-array";
 
 const hslData = { model: "hsl", coords: [180, Infinity, 50] };
 
 // Normalizes Infinity to 100% saturation and returns alpha as 1
-const normalized = toArray(hslData);
+const normalized = serializeArray(hslData);
 console.log(normalized); // [180, 100, 50, 1]
 ```
 

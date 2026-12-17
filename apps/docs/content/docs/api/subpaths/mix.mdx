@@ -1,16 +1,16 @@
 ---
-title: saturon/colorMix
+title: saturon/mix
 description: Statically mix multiple colors by percentages, replicating the exact W3C behavior of the CSS color-mix() function.
 ---
 
-The `saturon/colorMix` subpath provides the core engine logic for blending multiple colors together. It strictly follows the W3C CSS Color Level 5 specification, handling percentage distribution, alpha premultiplication, and cylindrical hue interpolation.
+The `saturon/mix` subpath provides the core engine logic for blending multiple colors together. It strictly follows the W3C CSS Color Level 5 specification, handling percentage distribution, alpha premultiplication, and cylindrical hue interpolation.
 
 ## `mixColors()` [#mix-colors]
 
 Mixes an array of colors and their respective weights into a single raw coordinate array within a target color space.
 
 ```ts
-import { mixColors } from "saturon/colorMix";
+import { mixColors } from "saturon/mix";
 ```
 
 ### Signature
@@ -50,7 +50,7 @@ A numeric array (`number[]`) representing the fully mixed color coordinates and 
 ## Usage Example
 
 ```ts
-import { mixColors } from "saturon/colorMix";
+import { mixColors } from "saturon/mix";
 
 const red = { model: "rgb", coords: [255, 0, 0, 1] };
 const blue = { model: "rgb", coords: [0, 0, 255, 1] };

@@ -1,16 +1,16 @@
 ---
-title: saturon/updateColor
+title: saturon/update-color
 description: Functional utility for creating updated color coordinate arrays through flexible mutation patterns.
 ---
 
-The `saturon/updateColor` subpath provides the standalone `updateColor()` function, allowing you to derive modified coordinate arrays from an existing `ColorData` object without mutating the original data or instantiating the `Color` class.
+The `saturon/update-color` subpath provides the standalone `updateColor()` function, allowing you to derive modified coordinate arrays from an existing `ColorData` object without mutating the original data or instantiating the `Color` class.
 
 ## `updateColor()` [#update-color]
 
 Takes a `ColorData` object and an update payload (an object mapping, updater function, or replacement array), returning a new array of modified numerical coordinates.
 
 ```ts
-import { updateColor } from "saturon/updateColor";
+import { updateColor } from "saturon/update-color";
 
 const original = { model: "rgb", coords: [255, 0, 0, 1] };
 
@@ -51,7 +51,7 @@ The `values` parameter supports four distinct update formats:
 Pass an object with static target values or individual modifier functions for specific channels. Unspecified channels remain untouched.
 
 ```ts
-import { updateColor } from "saturon/updateColor";
+import { updateColor } from "saturon/update-color";
 
 const data = { model: "hsl", coords: [180, 50, 50, 1] };
 

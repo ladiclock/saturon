@@ -1,27 +1,27 @@
 ---
-title: saturon/format
+title: saturon/serialize
 description: Serialize raw color data into formatted, CSS-compliant strings and output specifications.
 ---
 
-The `saturon/format` subpath provides the `format()` function for serializing raw `ColorData` objects into formatted, CSS-compliant strings or custom string specifications across different output targets.
+The `saturon/serialize` subpath provides the `serialize()` function for serializing raw `ColorData` objects into formatted, CSS-compliant strings or custom string specifications across different output targets.
 
-## `format()` [#format]
+## `serialize()` [#serialize]
 
 Converts a raw `ColorData` object into a target output string format (e.g., `"hex"`, `"rgb"`, `"hsl"`, `"oklch"`), with options for controlling syntax style, gamut fitting, precision, and unit suffixes.
 
 ```ts
-import { format } from "saturon/format";
+import { serialize } from "saturon/serialize";
 
 const color = { model: "rgb", coords: [255, 87, 51, 0.8] };
 
-const cssString = format(color, "hsl", { legacy: true });
+const cssString = serialize(color, "hsl", { legacy: true });
 console.log(cssString); // "hsla(11, 100%, 60%, 0.8)"
 ```
 
 ## Signature
 
 ```ts
-function format(color: ColorData, to: OutputType | (string & {}), options?: FormattingOptions): string | undefined;
+function serialize(color: ColorData, to: OutputType | (string & {}), options?: FormattingOptions): string | undefined;
 ```
 
 ### Parameters
@@ -55,24 +55,24 @@ A `string` containing the formatted CSS color representation.
 ## Usage Example
 
 ```ts
-import { format } from "saturon/format";
+import { serialize } from "saturon/serialize";
 
 const oklchColor = { model: "oklch", coords: [0.6, 0.25, 140, 1] };
 
 // Format to modern CSS Hex
-const hex = format(oklchColor, "hex-color");
+const hex = serialize(oklchColor, "hex-color");
 // "#009f00"
 
 // Format to modern space-separated RGB syntax
-const rgbModern = format(oklchColor, "rgb");
+const rgbModern = serialize(oklchColor, "rgb");
 // "rgb(0 159 0)"
 
 // Format to legacy comma-separated HSL syntax with explicit precision
-const hslLegacy = format(oklchColor, "hsl", { legacy: true, precision: 1 });
+const hslLegacy = serialize(oklchColor, "hsl", { legacy: true, precision: 1 });
 // "hsl(115.5, 100%, 19.7%)"
 
 // Format with units explicitly enabled
-const hslUnits = format(oklchColor, "hsl", { units: true });
+const hslUnits = serialize(oklchColor, "hsl", { units: true });
 // "hsl(116deg 100% 20%)"
 ```
 

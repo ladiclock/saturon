@@ -1,10 +1,9 @@
 {
     "name": "saturon-docs",
-    "version": "0.4.12",
     "private": true,
     "scripts": {
         "build": "next build",
-        "vercel-build": "npm run build --workspace=saturon && next build",
+        "vercel-build": "npm run build -w saturon && next build",
         "dev": "next dev",
         "start": "next start",
         "lint": "eslint .",
