@@ -2,8 +2,8 @@ import { NamedColor } from "./named-colors.js";
 import { shortcuts } from "./shortcuts.js";
 import { parseNode, tokenize, validateTokens, ColorData } from "./syntax.js";
 
-export function parse(color: NamedColor): ColorData; /* eslint-disable-line no-unused-vars */
-export function parse(color: string): ColorData; /* eslint-disable-line no-unused-vars */
+export function parse(color: NamedColor): ColorData;
+export function parse(color: string): ColorData;
 export function parse(color: NamedColor | string): ColorData {
     for (const shortcut of Object.values(shortcuts)) {
         const result = shortcut(color);

@@ -22,10 +22,10 @@ import { getLayout } from "./layout.js";
 import { computed } from "./computed.js";
 
 /** Signature for a plugin function that augments the Color class at runtime. */
-export type Plugin = (colorClass: typeof Color) => void; // eslint-disable-line no-unused-vars
+export type Plugin = (colorClass: typeof Color) => void;
 
 /** Registered plugin functions that extend the Color class. */
-export const plugins = new Set<(colorClass: typeof Color) => void>(); // eslint-disable-line no-unused-vars
+export const plugins = new Set<(colorClass: typeof Color) => void>();
 
 /** Represents a CSS color value and exposes parsing, conversion, formatting, and mixing behavior. */
 export class Color<M extends ColorModel = ColorModel> {
@@ -122,7 +122,6 @@ export class Color<M extends ColorModel = ColorModel> {
      * @param color - Color string to parse.
      * @returns A new `Color` instance.
      */
-    /* eslint-disable no-unused-vars, @typescript-eslint/no-explicit-any */
     static from(color: NamedColor): Color<"rgb">;
     static from(color: "transparent"): Color<"rgb">;
     static from(color: `#${string}`): Color<"rgb">;
@@ -145,10 +144,11 @@ export class Color<M extends ColorModel = ColorModel> {
     static from<T extends ColorModel = ColorModel>(color: `color-mix(in ${T}, ${string})`): Color<T>;
     static from(color: `color-mix(${string})`): Color<"oklab">;
     static from(color: `contrast-color(${string})`): Color<"rgb">;
-    static from(color: string): Color<any>;
+    static from(color: string): Color<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     static from<T extends ColorModel = ColorModel>(color: string): Color<T>;
-    static from<T extends ColorModel = ColorModel>(color: NamedColor | (string & {})): Color<T | any> {
-        /* eslint-enable no-unused-vars, @typescript-eslint/no-explicit-any */
+    static from<T extends ColorModel = ColorModel>(
+        color: NamedColor | (string & {})
+    ): Color<T | any> /* eslint-disable-line @typescript-eslint/no-explicit-any */ {
         const { model, coords } = parse(color);
         return new Color(model as T, coords);
     }
@@ -223,7 +223,6 @@ export class Color<M extends ColorModel = ColorModel> {
     static interpolate<M extends ColorModel = "oklab">(
         colors: Color[],
         options: MixOptions<M> = {}
-        // eslint-disable-next-line no-unused-vars
     ): (t: number) => Color<M> {
         const { in: model = "oklab" as M, hue = "shorter" } = options;
         const int = interpolate(colors, { in: model, hue });
@@ -317,8 +316,8 @@ export class Color<M extends ColorModel = ColorModel> {
      * @param options - Optional formatting options.
      * @returns The formatted color string.
      */
-    to(type: string, options?: FormattingOptions): string; // eslint-disable-line no-unused-vars
-    to(type: OutputType, options?: FormattingOptions): string; // eslint-disable-line no-unused-vars
+    to(type: string, options?: FormattingOptions): string;
+    to(type: OutputType, options?: FormattingOptions): string;
     to(type: OutputType | (string & {}), options: FormattingOptions = {}): string | undefined {
         return serialize(this, type, options);
     }
@@ -352,7 +351,6 @@ export class Color<M extends ColorModel = ColorModel> {
      * @returns An object mapping each component to its numeric value.
      * @throws If the model has no defined components.
      */
-    // eslint-disable-next-line no-unused-vars
     toObject(options: ComponentOptions = {}): { [key in Component<M>]: number } {
         return serializeObject(this, options);
     }

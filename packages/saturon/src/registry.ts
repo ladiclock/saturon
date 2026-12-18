@@ -575,8 +575,8 @@ export function register<T extends RegistererType>(
     }>
 ): void {
     const fn = registerers[type] as (
-        name: Parameters<RegistererFn<T>>[0], // eslint-disable-line no-unused-vars
-        value: Parameters<RegistererFn<T>>[1] // eslint-disable-line no-unused-vars
+        name: Parameters<RegistererFn<T>>[0],
+        value: Parameters<RegistererFn<T>>[1]
     ) => void;
 
     for (const entry of entries) fn(entry.name, entry.value);
@@ -594,7 +594,7 @@ export function register<T extends RegistererType>(
  * @param names - An array of names to unregister.
  */
 export function unregister<T extends RegistererType>(type: T, names: Array<Parameters<UnregistererFn<T>>[0]>): void {
-    const fn = unregisterers[type] as (name: Parameters<UnregistererFn<T>>[0]) => void; // eslint-disable-line no-unused-vars
+    const fn = unregisterers[type] as (name: Parameters<UnregistererFn<T>>[0]) => void;
 
     for (const name of names) fn(name);
 

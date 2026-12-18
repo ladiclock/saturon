@@ -44,7 +44,7 @@ export type MathFunctionSpec = {
      *
      * @throws If the argument types are invalid for this function.
      */
-    evaluate: (args: Array<CalcValue | string>, name: string) => CalcValue; // eslint-disable-line no-unused-vars
+    evaluate: (args: Array<CalcValue | string>, name: string) => CalcValue;
 };
 
 /** Mutable context shared with the `<calc-ident>` validator while a calculation is being matched. */

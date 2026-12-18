@@ -3,13 +3,11 @@ import { getLayout } from "./layout.js";
 import { ColorData } from "./syntax.js";
 import { normalizeComponentValue } from "./serialize-array.js";
 
-/* eslint-disable no-unused-vars */
 export type ColorUpdateValues<M extends ColorModel = ColorModel> =
     | Partial<{ [K in Component<M>]: number | ((prev: number) => number) }>
     | ((components: { [K in Component<M>]: number }) =>
           Partial<{ [K in Component<M>]: number }> | (number | undefined)[])
     | (number | undefined)[];
-/* eslint-enable no-unused-vars */
 
 /**
  * Updates the component values of a given color data object based on the provided update values.

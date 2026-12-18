@@ -10,7 +10,6 @@ import { ColorData } from "./syntax.js";
  *
  * @throws If `colors` array contains fewer than 2 elements.
  */
-// eslint-disable-next-line no-unused-vars
 export function interpolate(colors: ColorData[], options: MixOptions): (t: number) => number[] {
     if (colors.length < 2) throw new Error("interpolate requires at least two colors.");
 

@@ -7,14 +7,14 @@ import { Getter } from "saturon/getters";
 interface RandomInputProps {
     availableTypes: string[];
     randomModel: string;
-    setRandomModel: (model: string) => void; // eslint-disable-line no-unused-vars
+    setRandomModel: (model: string) => void;
     randomLimits: Record<string, [string, string]>;
     randomBase: Record<string, string>;
     randomDeviation: Record<string, string>;
     randomError: string | null;
-    updateLimit: (channel: string, index: 0 | 1, val: string) => void; // eslint-disable-line no-unused-vars
-    updateBase: (channel: string, val: string) => void; // eslint-disable-line no-unused-vars
-    updateDeviation: (channel: string, val: string) => void; // eslint-disable-line no-unused-vars
+    updateLimit: (channel: string, index: 0 | 1, val: string) => void;
+    updateBase: (channel: string, val: string) => void;
+    updateDeviation: (channel: string, val: string) => void;
     onGenerate: () => void;
     onResetModelDependencies: () => void;
 }

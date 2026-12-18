@@ -19,7 +19,7 @@ export type ColorProfileEntry = {
     components?: string[];
 
     /** Converts normalized CMYK (`[0, 1]` each) to CIE Lab, for the given rendering intent. */
-    toLab: (cmyk: number[], intent: RenderingIntent) => number[]; // eslint-disable-line no-unused-vars
+    toLab: (cmyk: number[], intent: RenderingIntent) => number[];
 };
 
 /** Represents the config object. */

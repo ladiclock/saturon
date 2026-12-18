@@ -16,8 +16,8 @@ export interface StopState {
 export interface StopInputProps {
     stop: StopState;
     index: number;
-    updateStop: (id: string, val: string) => void; // eslint-disable-line no-unused-vars
-    removeStop: (id: string) => void; // eslint-disable-line no-unused-vars
+    updateStop: (id: string, val: string) => void;
+    removeStop: (id: string) => void;
     canDelete: boolean;
 }
 

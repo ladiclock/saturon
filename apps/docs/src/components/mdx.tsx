@@ -11,5 +11,5 @@ export function getMDXComponents(components?: MDXComponents) {
 export const useMDXComponents = getMDXComponents;
 
 declare global {
-    type MDXProvidedComponents = ReturnType<typeof getMDXComponents>; // eslint-disable-line no-unused-vars
+    type MDXProvidedComponents = ReturnType<typeof getMDXComponents>;
 }

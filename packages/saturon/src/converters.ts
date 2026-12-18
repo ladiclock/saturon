@@ -32,7 +32,7 @@ export type ColorModelConverter = {
      * @param coords - The coordinates in the native color function's space.
      * @returns The coordinates converted to the bridge color space.
      */
-    toBridge: (coords: number[]) => number[]; // eslint-disable-line no-unused-vars
+    toBridge: (coords: number[]) => number[];
 
     /**
      * Converts coordinates from the bridge color space back into the native color function's coordinate system.
@@ -40,7 +40,7 @@ export type ColorModelConverter = {
      * @param coords - The coordinates in the bridge color space.
      * @returns The coordinates converted back to the native color function's space.
      */
-    fromBridge: (coords: number[]) => number[]; // eslint-disable-line no-unused-vars
+    fromBridge: (coords: number[]) => number[];
 };
 
 /** Represents a converter for the color spaces used in `<color()>` function. */
@@ -57,7 +57,7 @@ export type ColorSpaceConverter = {
      * @param c - The component value to linearize.
      * @returns The linearized component value.
      */
-    toLinear?: (c: number) => number; // eslint-disable-line no-unused-vars
+    toLinear?: (c: number) => number;
 
     /**
      * Inverse linearization. Must be undefined if the matrix is linear.
@@ -65,7 +65,7 @@ export type ColorSpaceConverter = {
      * @param c - The linear component value to convert back.
      * @returns The non-linear component value.
      */
-    fromLinear?: (c: number) => number; // eslint-disable-line no-unused-vars
+    fromLinear?: (c: number) => number;
 
     /** The intermediate "bridge" color space used for conversion. Must be another `<color-function>` identifier (e.g., `"rgb"`, `"xyz"`). */
     bridge: string;

@@ -11,8 +11,8 @@ import { ColorData } from "./syntax.js";
  * @returns The converted color coordinates in the target model.
  * @throws If no conversion path exists between the source and target models.
  */
-export function convert(color: ColorData, to: ColorModel): number[]; // eslint-disable-line no-unused-vars
-export function convert(color: ColorData, to: string): number[]; // eslint-disable-line no-unused-vars
+export function convert(color: ColorData, to: ColorModel): number[];
+export function convert(color: ColorData, to: string): number[];
 export function convert(color: ColorData, to: string | ColorModel): number[] {
     const from = color.model;
     const coords = color.coords;
@@ -20,7 +20,7 @@ export function convert(color: ColorData, to: string | ColorModel): number[] {
     if (to === from) return coords;
 
     let graph = cache.get("graph");
-    let paths = cache.get("paths") as Map<string, ((coords: number[]) => number[])[]>; // eslint-disable-line no-unused-vars
+    let paths = cache.get("paths") as Map<string, ((coords: number[]) => number[])[]>;
 
     if (!graph) {
         graph = {};

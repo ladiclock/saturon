@@ -17,11 +17,11 @@ export const baseConfig: Linter.Config[] = [
         rules: {
             quotes: "off",
             indent: "off",
-            "no-unused-vars": "warn",
-            "@typescript-eslint/no-unused-vars": "off",
+            "no-unused-vars": "off",
             "@typescript-eslint/no-var-requires": "off",
             "@typescript-eslint/no-require-imports": "off",
             "@typescript-eslint/ban-ts-comment": "off",
+            "@typescript-eslint/no-unused-vars": "warn",
         },
     },
 ];

@@ -41,7 +41,7 @@ export type ColorFormatter = {
      * @param coords - The coordinates in the bridge color space.
      * @returns The transformed coordinate values.
      */
-    fromBridge: (coords: number[]) => number[]; // eslint-disable-line no-unused-vars
+    fromBridge: (coords: number[]) => number[];
 
     /**
      * Converts native channel coordinates into their string representation.
@@ -50,7 +50,7 @@ export type ColorFormatter = {
      * @param options - Options for adjusting output format, legacy syntax, and precision.
      * @returns The formatted color string, or `undefined` if formatting fails.
      */
-    format: (coords: number[], options?: FormattingOptions) => string | undefined; // eslint-disable-line no-unused-vars
+    format: (coords: number[], options?: FormattingOptions) => string | undefined;
 };
 
 /** Defines a grammar rule specification used to extend the CSS color parser engine. */
@@ -67,7 +67,7 @@ export type GrammarRuleSpec = {
      * @param node - The matched parse tree node.
      * @returns The color model identifier and calculated coordinate values.
      */
-    parse?: (node: ParseNode) => { model: ColorModel; coords: number[] }; // eslint-disable-line no-unused-vars
+    parse?: (node: ParseNode) => { model: ColorModel; coords: number[] };
 };
 
 export function createColorFormatter(model: string, converter: ColorModelConverter): ColorFormatter {

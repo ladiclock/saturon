@@ -2,7 +2,7 @@ import { cache } from "./config.js";
 import { isMathToken, isValidMath, CalcExpectedType } from "./calc.js";
 import { calcContext, units } from "./math.js";
 
-export type Validator = (str: string, args?: string[]) => boolean; // eslint-disable-line no-unused-vars
+export type Validator = (str: string, args?: string[]) => boolean;
 
 /**
  * Registered validators for core CSS grammar tokens such as numbers, percentages, angles and lengths.
@@ -64,7 +64,6 @@ export const validators = (() => {
     };
 
     /** Builds a validator: literals go through `isLiteral`, math functions must resolve to `expected`. */
-    // eslint-disable-next-line no-unused-vars
     const dimension = (expected: CalcExpectedType, isLiteral: (str: string) => boolean): Validator => {
         return (str, args) => {
             if (isMathToken(str)) return isValidMath(str, expected, getIdents(args));

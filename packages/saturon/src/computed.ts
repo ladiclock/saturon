@@ -26,10 +26,10 @@ export type ComputedRule = {
     priority?: number;
 
     /** Return true if this rule applies to the color. */
-    test: (ctx: ComputedContext) => boolean; // eslint-disable-line no-unused-vars
+    test: (ctx: ComputedContext) => boolean;
 
     /** Produce the computed value. Only called when `test` returned true. */
-    compute: (ctx: ComputedContext) => string; // eslint-disable-line no-unused-vars
+    compute: (ctx: ComputedContext) => string;
 };
 
 export const computedRules: ComputedRule[] = [
