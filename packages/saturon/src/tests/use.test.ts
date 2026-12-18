@@ -2,20 +2,20 @@ import { Color } from "../Color.js";
 import { ColorModel } from "../converters.js";
 
 declare module "../Color.js" {
-    // eslint-disable-next-line no-unused-vars
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     interface Color<M extends ColorModel = ColorModel> {
         /**
          * Lightens the color by the given amount.
          * @param amount - The amount to lighten the color by.
          * @returns A new `Color` instance with increased brightness.
          */
-        lighten(amount: number): Color<"hsl">; // eslint-disable-line no-unused-vars
+        lighten(amount: number): Color<"hsl">;
         /**
          * Darkens the color by the given amount.
          * @param amount - The amount to darken the color by.
          * @returns A new `Color` instance with decreased brightness.
          */
-        darken(amount: number): Color<"hsl">; // eslint-disable-line no-unused-vars
+        darken(amount: number): Color<"hsl">;
     }
 }
 

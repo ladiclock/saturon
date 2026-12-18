@@ -185,7 +185,7 @@ export function createRelativeColorFunctionParser(node: ParseNode) {
 export function bindColorFunctionParsers(
     name: string,
     converter: ColorModelConverter,
-    parsersTarget: Record<string, (node: ParseNode) => ColorData> // eslint-disable-line no-unused-vars
+    parsersTarget: Record<string, (node: ParseNode) => ColorData>
 ) {
     const compKeys = Object.keys(converter.components).filter((k) => k !== "alpha") as [string, string, string];
 
@@ -203,7 +203,6 @@ export function bindColorFunctionParsers(
     if (converter.alphaVariant) attach(converter.alphaVariant);
 }
 
-// eslint-disable-next-line no-unused-vars
 export function bindColorSpaceParsers(name: string, parsersTarget: Record<string, (node: ParseNode) => ColorData>) {
     parsersTarget[`<relative-${name}-color-syntax>`] = createRelativeColorFunctionParser;
 }
@@ -348,7 +347,7 @@ export const parsers = (() => {
         },
 
         "<relative-custom-color-syntax>": (node) => parseNode(node.value[0] as ParseNode),
-    } as Record<string, (node: ParseNode) => ColorData>; // eslint-disable-line no-unused-vars
+    } as Record<string, (node: ParseNode) => ColorData>;
 
     for (const [name, converter] of Object.entries(colorModels) as [string, ColorModelConverter][]) {
         if (name in colorSpaces) continue;
@@ -359,5 +358,5 @@ export const parsers = (() => {
         bindColorSpaceParsers(name, base);
     }
 
-    return base as Record<string, (node: ParseNode) => ColorData>; // eslint-disable-line no-unused-vars
+    return base as Record<string, (node: ParseNode) => ColorData>;
 })();

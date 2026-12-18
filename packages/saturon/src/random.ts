@@ -10,7 +10,7 @@ export type RandomOptions<M extends ColorModel = ColorModel> = {
     limits?: Partial<Record<Component<M>, [number | undefined, number | undefined]>>;
 
     /** Optional bias functions for each channel, which transform the random value. */
-    bias?: Partial<Record<Component<M>, (x: number) => number>>; // eslint-disable-line no-unused-vars
+    bias?: Partial<Record<Component<M>, (x: number) => number>>;
 
     /** Optional base values for each channel. */
     base?: Partial<Record<Component<M>, number>>;

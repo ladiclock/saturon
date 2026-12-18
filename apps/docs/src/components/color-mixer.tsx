@@ -15,8 +15,8 @@ export interface MixItemState {
 
 export interface ColorInputProps {
     item: MixItemState;
-    updateItem: (id: string, field: keyof MixItemState, val: string | number) => void; // eslint-disable-line no-unused-vars
-    removeItem: (id: string) => void; // eslint-disable-line no-unused-vars
+    updateItem: (id: string, field: keyof MixItemState, val: string | number) => void;
+    removeItem: (id: string) => void;
     canDelete: boolean;
 }
 

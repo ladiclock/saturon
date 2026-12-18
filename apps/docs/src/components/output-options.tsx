@@ -3,16 +3,16 @@ import { OutputType } from "@/types";
 
 interface OutputOptionsProps {
     outputType: OutputType;
-    setOutputType: (val: OutputType) => void; // eslint-disable-line no-unused-vars
+    setOutputType: (val: OutputType) => void;
     fit: FitMethod;
-    setFit: (val: FitMethod) => void; // eslint-disable-line no-unused-vars
+    setFit: (val: FitMethod) => void;
     fitOptions: string[];
     precision?: number;
-    setPrecision: (val?: number) => void; // eslint-disable-line no-unused-vars
+    setPrecision: (val?: number) => void;
     legacy: boolean;
-    setLegacy: (val: boolean) => void; // eslint-disable-line no-unused-vars
+    setLegacy: (val: boolean) => void;
     units: boolean;
-    setUnits: (val: boolean) => void; // eslint-disable-line no-unused-vars
+    setUnits: (val: boolean) => void;
 }
 
 export function OutputOptions({

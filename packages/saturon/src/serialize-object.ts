@@ -15,12 +15,11 @@ import { serializeArray } from "./serialize-array.js";
 export function serializeObject<M extends ColorModel = ColorModel>(
     color: ColorData,
     options: ComponentOptions = {}
-    // eslint-disable-next-line no-unused-vars
 ): { [key in Component<M>]: number } {
     const coords = serializeArray(color, options);
     const { components } = colorModels[color.model];
 
-    const result = {} as { [key in Component<M>]: number }; // eslint-disable-line no-unused-vars
+    const result = {} as { [key in Component<M>]: number };
     for (const [name, { index }] of Object.entries(components)) result[name as Component<M>] = coords[index];
 
     return result;

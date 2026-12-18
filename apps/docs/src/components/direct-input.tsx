@@ -5,11 +5,11 @@ interface DirectInputProps {
     c2: number;
     c3: number;
     alpha: number;
-    onModelChange: (model: string) => void; // eslint-disable-line no-unused-vars
-    onC1Change: (val: number) => void; // eslint-disable-line no-unused-vars
-    onC2Change: (val: number) => void; // eslint-disable-line no-unused-vars
-    onC3Change: (val: number) => void; // eslint-disable-line no-unused-vars
-    onAlphaChange: (val: number) => void; // eslint-disable-line no-unused-vars
+    onModelChange: (model: string) => void;
+    onC1Change: (val: number) => void;
+    onC2Change: (val: number) => void;
+    onC3Change: (val: number) => void;
+    onAlphaChange: (val: number) => void;
 }
 
 export function DirectInput({

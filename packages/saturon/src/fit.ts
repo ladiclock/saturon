@@ -17,7 +17,7 @@ function toNormArray(color: ColorData, model: ColorModel): number[] {
 }
 
 /** Represents a gamut mapping method. */
-export type FitFunction = (data: ColorData) => number[]; // eslint-disable-line no-unused-vars
+export type FitFunction = (data: ColorData) => number[];
 
 /** Describes the available methods for fitting the color into the target gamut. */
 export type FitMethod = keyof typeof fitMethods | "none";

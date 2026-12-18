@@ -19,7 +19,7 @@ export type ColorProfileEntry = {
     components?: string[];
 
     /** Converts normalized CMYK (`[0, 1]` each) to CIE Lab, for the given rendering intent. */
-    toLab: (cmyk: number[], intent: RenderingIntent) => number[]; // eslint-disable-line no-unused-vars
+    toLab: (cmyk: number[], intent: RenderingIntent) => number[];
 };
 
 /** Represents the config object. */
@@ -73,13 +73,19 @@ export const cache = new Map();
  */
 export function configure(options: Partial<Config>) {
     const merge = <T extends object>(target: T, source: Partial<T>) => {
-        for (const key in source) {
+        for (const key of Object.keys(source) as Array<keyof T & string>) {
+            if (key === "__proto__" || key === "prototype" || key === "constructor") continue;
+
             const k = key as keyof T;
             const sourceValue = source[k];
 
             if (sourceValue && typeof sourceValue === "object" && !Array.isArray(sourceValue)) {
-                if (!target[k] || typeof target[k] !== "object") target[k] = {} as T[keyof T];
-                merge(target[k] as object, sourceValue as object);
+                const targetValue = target[k];
+                if (targetValue && typeof targetValue === "object" && !Array.isArray(targetValue)) {
+                    merge(targetValue as object, sourceValue as object);
+                } else {
+                    target[k] = sourceValue as T[keyof T];
+                }
             } else if (sourceValue !== undefined) {
                 target[k] = sourceValue as T[keyof T];
             }

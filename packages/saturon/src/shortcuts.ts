@@ -3,7 +3,7 @@ import { NamedColor, namedColors } from "./named-colors.js";
 import { ColorData } from "./syntax.js";
 import { systemColors } from "./system-colors.js";
 
-export type Shortcut = (str: string) => ColorData | null; // eslint-disable-line no-unused-vars
+export type Shortcut = (str: string) => ColorData | null;
 
 export const shortcuts = {
     "<named-color>": (str) => {
