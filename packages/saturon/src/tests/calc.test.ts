@@ -163,10 +163,13 @@ describe("CSS Color Calc Engine (W3C Level 4 Compliant)", () => {
                 expect(parseCalcExpression("100% / 2", [0, 100], {}, 0, 100)).toBe(50);
             });
 
-            it("throws when multiplying two units together", () => {
-                expect(() => parseCalcExpression("10deg * 10deg", "hue", {}, 0, 100)).toThrow("Cannot multiply units");
+            it("throws when a product of units is not a valid color component type", () => {
+                // Per CSS Values 4 the intermediate `angle * angle` is legal, but the final type is not.
+                expect(() => parseCalcExpression("10deg * 10deg", "hue", {}, 0, 100)).toThrow(
+                    "invalid for a color component"
+                );
                 expect(() => parseCalcExpression("10% * 10%", "percentage", {}, 0, 100)).toThrow(
-                    "Cannot multiply units"
+                    "invalid for a color component"
                 );
             });
 

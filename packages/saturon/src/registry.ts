@@ -16,7 +16,9 @@ import { FitFunction, FitMethod, fitMethods } from "./fit.js";
 import { ColorFormatter, createColorFormatter, formatters, GrammarRuleSpec, OutputType } from "./formatters.js";
 import { NamedColor, namedColors } from "./named-colors.js";
 import { Shortcut, shortcuts } from "./shortcuts.js";
-import { generateColorFunctionGrammar, generateColorSpaceGrammar } from "./grammar.js";
+import { generateColorFunctionGrammar, generateColorSpaceGrammar } from "./grammar/index.js";
+import { MathFunctionSpec, mathConstants, mathFunctions, UnitDef, units } from "./math.js";
+import { resetCalcGrammar } from "./calc.js";
 import { validators } from "./validators.js";
 import { ComputedRule, computedRules } from "./computed.js";
 
@@ -449,6 +451,55 @@ export const registerers = {
         if (i === -1) i = computedRules.length;
         computedRules.splice(i, 0, { ...rule, name: n });
     },
+
+    "math-functions": (name: string, spec: MathFunctionSpec): void => {
+        const n = name.trim().toLowerCase();
+
+        if (!/^[a-z][a-z0-9-]*$/.test(n)) {
+            throw new Error(`Math function name must be a plain identifier, received '${n}'.`);
+        }
+        if (typeof spec !== "object" || spec === null) {
+            throw new TypeError("Math function specification must be a non-null object.");
+        }
+        if (typeof spec.args !== "string") {
+            throw new TypeError("MathFunctionSpec.args must be a grammar string.");
+        }
+        if (typeof spec.evaluate !== "function") {
+            throw new TypeError("MathFunctionSpec.evaluate must be a function.");
+        }
+        if (n in mathFunctions) throw new Error(`Math function '${n}' is already registered.`);
+
+        mathFunctions[n] = spec;
+        resetCalcGrammar();
+    },
+
+    "math-constants": (name: string, value: number): void => {
+        const n = name.trim().toLowerCase();
+
+        if (!/^-?[a-z][a-z0-9-]*$/.test(n)) {
+            throw new Error(`Math constant name must be a plain identifier, received '${n}'.`);
+        }
+        if (typeof value !== "number") throw new TypeError("Math constant value must be a number.");
+        if (n in mathConstants) throw new Error(`Math constant '${n}' is already registered.`);
+
+        mathConstants[n] = value;
+        resetCalcGrammar();
+    },
+
+    "math-units": (name: string, def: UnitDef): void => {
+        const n = name.trim().toLowerCase();
+
+        if (!/^[a-z][a-z0-9]*$/.test(n)) throw new Error(`Unit name must be letters and digits, received '${n}'.`);
+        if (typeof def !== "object" || def === null) throw new TypeError("Unit definition must be a non-null object.");
+        if (typeof def.factor !== "number" || !Number.isFinite(def.factor)) {
+            throw new TypeError("UnitDef.factor must be a finite number.");
+        }
+        if (typeof def.type !== "string") throw new TypeError("UnitDef.type must be a dimension name.");
+        if (n in units) throw new Error(`Unit '${n}' is already registered.`);
+
+        units[n] = def;
+        resetCalcGrammar();
+    },
 } as const;
 
 /** Unregistry handlers mirroring the registerer handlers for full type safety. */
@@ -491,6 +542,21 @@ export const unregisterers = {
         const n = name.trim().toLowerCase();
         const i = computedRules.findIndex((r) => r.name === n);
         if (i !== -1) computedRules.splice(i, 1);
+    },
+
+    "math-functions": (name: string): void => {
+        delete mathFunctions[name.trim().toLowerCase()];
+        resetCalcGrammar();
+    },
+
+    "math-constants": (name: string): void => {
+        delete mathConstants[name.trim().toLowerCase()];
+        resetCalcGrammar();
+    },
+
+    "math-units": (name: string): void => {
+        delete units[name.trim().toLowerCase()];
+        resetCalcGrammar();
     },
 } as const;
 

@@ -1,5 +1,6 @@
 import { ColorModel, colorModels } from "./converters.js";
-import { grammar } from "./grammar.js";
+import { grammar } from "./grammar/index.js";
+import { isMathFunction } from "./math.js";
 import { shortcuts } from "./shortcuts.js";
 import { parsers } from "./parsers.js";
 import { validators } from "./validators.js";
@@ -57,7 +58,7 @@ export type OptionalNode = {
     node: GrammarNode;
 };
 
-/** Represents a grammar node that must repeat a fixed number of times. */
+/** Represents a grammar node that repeats between `min` and `max` times (`max` defaults to `min`; `Infinity` for `*` and `+`). */
 export type RepeatNode = {
     kind: "repeat";
     node: GrammarNode;
@@ -137,34 +138,6 @@ export function tokenize(input: string): string[] {
             continue;
         }
 
-        // Match calc(...)
-        if (
-            i + 4 < len &&
-            (input.charCodeAt(i) | 32) === 99 &&
-            (input.charCodeAt(i + 1) | 32) === 97 &&
-            (input.charCodeAt(i + 2) | 32) === 108 &&
-            (input.charCodeAt(i + 3) | 32) === 99 &&
-            input.charCodeAt(i + 4) === 40
-        ) {
-            const start = i;
-            let parenCount = 0;
-
-            while (i < len) {
-                const c = input.charCodeAt(i);
-                if (c === 40) parenCount++;
-                else if (c === 41) {
-                    parenCount--;
-                    if (parenCount === 0) {
-                        i++;
-                        break;
-                    }
-                }
-                i++;
-            }
-            tokens.push(toAsciiLower(input.slice(start, i)));
-            continue;
-        }
-
         // "(", ")", ",", "/"
         if (charCode === 40 || charCode === 41 || charCode === 44 || charCode === 47) {
             tokens.push(input[i]);
@@ -179,6 +152,23 @@ export function tokenize(input: string): string[] {
             if (c === 32 || c === 9 || c === 13 || c === 10 || c === 12) break;
             if (c === 40 || c === 41 || c === 44 || c === 47) break;
             i++;
+        }
+
+        // Math Function Calls (`calc(...)`, `min(...)`, `sin(...)`, etc.)
+        if (i < len && input.charCodeAt(i) === 40 && isMathFunction(toAsciiLower(input.slice(start, i)))) {
+            let depth = 0;
+            while (i < len) {
+                const c = input.charCodeAt(i);
+                if (c === 40) depth++;
+                else if (c === 41) {
+                    depth--;
+                    if (depth === 0) {
+                        i++;
+                        break;
+                    }
+                }
+                i++;
+            }
         }
 
         tokens.push(toAsciiLower(input.slice(start, i)));
@@ -399,15 +389,19 @@ export function matchNode(
         }
 
         case "repeat": {
+            const max = node.max ?? node.min;
             let states: MatchResult[] = [{ success: true, nextIndex: index, nodes: [] }];
+            const accepted: MatchResult[] = node.min === 0 ? [states[0]] : [];
 
-            for (let i = 0; i < node.min; i++) {
+            for (let i = 1; i <= max; i++) {
                 const nextStates: MatchResult[] = [];
                 for (let j = 0; j < states.length; j++) {
                     const state = states[j];
                     const matches = matchNode(node.node, tokens, state.nextIndex, grammar, memo, currentFunction);
 
                     for (let k = 0; k < matches.length; k++) {
+                        // Zero-width matches would repeat forever.
+                        if (matches[k].nextIndex === state.nextIndex) continue;
                         nextStates.push({
                             success: true,
                             nextIndex: matches[k].nextIndex,
@@ -416,9 +410,11 @@ export function matchNode(
                     }
                 }
                 states = nextStates;
-                if (states.length === 0) return [];
+                if (states.length === 0) break;
+                if (i >= node.min) for (let j = 0; j < states.length; j++) accepted.push(states[j]);
             }
-            return states;
+
+            return accepted;
         }
 
         case "permutation": {
@@ -633,7 +629,11 @@ export function splitSequence(str: string): string[] {
 
         const start = i;
 
-        if (char === "<") {
+        if (char === "'") {
+            i++;
+            while (i < len && str[i] !== "'") i++;
+            i++;
+        } else if (char === "<") {
             while (i < len && str[i] !== ">") i++;
             i++;
         } else if (char === "[") {
@@ -690,12 +690,25 @@ export function parseTerm(term: string): GrammarNode {
         return { kind: "literal", value: term };
     }
 
+    // Quoted literal, e.g. `'+'`. Needed for tokens that collide with the grammar's own syntax.
+    if (term.length >= 3 && term.startsWith("'") && term.endsWith("'")) {
+        return { kind: "literal", value: term.slice(1, -1).toLowerCase() };
+    }
+
     if (term.endsWith("#") && !term.includes("{")) {
         return { kind: "hashList", node: parseTerm(term.slice(0, -1)) };
     }
 
     if (term.endsWith("?")) {
         return { kind: "optional", node: parseTerm(term.slice(0, -1)) };
+    }
+
+    if (term.length > 1 && term.endsWith("*")) {
+        return { kind: "repeat", node: parseTerm(term.slice(0, -1)), min: 0, max: Infinity };
+    }
+
+    if (term.length > 1 && term.endsWith("+")) {
+        return { kind: "repeat", node: parseTerm(term.slice(0, -1)), min: 1, max: Infinity };
     }
 
     const hashRepeatMatch = HASH_REPEAT_RE.exec(term);

@@ -1,5 +1,4 @@
-import { parse } from "./parse.js";
-import { grammarMap, matchNode, MatchResult, matchRule, parseExpression, tokenize } from "./syntax.js";
+import { grammarMap, matchNode, MatchResult, matchRule, parseExpression, tokenize, validateTokens } from "./syntax.js";
 import { validators } from "./validators.js";
 
 /** Options for validating color input strings. */
@@ -13,7 +12,8 @@ export type IsValidOptions = {
  *
  * @param input - The color string or tokenized array to validate.
  * @param options - Options including an optional rule constraint.
- * @returns True if the tokens match the rule(s) AND parse successfully, otherwise false.
+ * @returns True if the tokens match the rule(s), otherwise false. Math functions such as `calc()` are validated
+ * against the calculation grammar, including their types, so no separate parse is needed.
  */
 export function isValid(input: string | string[], options: IsValidOptions = {}): boolean {
     const { rule } = options;
@@ -39,9 +39,10 @@ export function isValid(input: string | string[], options: IsValidOptions = {}):
                     throw new Error(`Failed to resolve rule or parse inline expression: "${rule}"`, { cause: error });
                 }
             }
-            return isGrammarValid && !!parse(string);
+            return isGrammarValid;
         } else {
-            return !!parse(string);
+            validateTokens(tokens, "<color>");
+            return true;
         }
     } catch {
         return false;

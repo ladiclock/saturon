@@ -1,92 +1,55 @@
-import { ComponentDefinition } from "./converters.js";
+import { buildCalcGrammar } from "./grammar/calc.js";
+import {
+    addTypes,
+    calcContext,
+    CalcDimension,
+    CalcType,
+    CalcValue,
+    dimType,
+    divTypes,
+    isDimension,
+    isMathFunction,
+    isNumberType,
+    mathConstants,
+    mathFunctions,
+    mulTypes,
+    NUMBER,
+    typeName,
+    units,
+} from "./math.js";
+import type { ComponentDefinition } from "./converters.js";
+import { GrammarNode, MatchResult, matchRule, ParseNode, parseGrammar } from "./syntax.js";
 
-const UNIT_NUM = 1; // 001
-const UNIT_PCT = 2; // 010
-const UNIT_ANG = 4; // 100
-const UNIT_LEN = 8; // 1000
+export * from "./math.js";
+
+/** The slot types a calculation can be validated against. */
+export type CalcExpectedType =
+    | "number"
+    | "integer"
+    | "percentage"
+    | "angle"
+    | "length"
+    | "time"
+    | "frequency"
+    | "resolution"
+    | "length-percentage"
+    | "angle-percentage";
 
 /**
- * Represents the unit of a parsed CSS calculation value.
+ * Converts a percentage into a component value.
+ *
+ * @param percent - The percentage, e.g. `50` for `50%`.
+ * @param type - The expected component definition type.
+ * @param min - Lower bound of the component range.
+ * @param max - Upper bound of the component range.
+ * @returns The component value.
  */
-export type CalcUnitType = typeof UNIT_NUM | typeof UNIT_PCT | typeof UNIT_ANG | typeof UNIT_LEN;
-
-/**
- * Represents a lexical token parsed from a `calc()` expression.
- */
-export type CalcToken =
-    | { type: "number"; value: number; unit: CalcUnitType }
-    | { type: "identifier"; value: string }
-    | { type: "operator"; value: string };
-
-/**
- * Represents an Abstract Syntax Tree (AST) node for a CSS `calc()` expression.
- */
-export type CalcASTNode =
-    | { type: "number"; value: number; unit: CalcUnitType }
-    | { type: "var"; name: string }
-    | { type: "binary"; op: string; left: CalcASTNode; right: CalcASTNode }
-    | { type: "unary"; op: string; arg: CalcASTNode }
-    | { type: "call"; func: string; args: CalcASTNode[] };
-
-/**
- * The evaluation result of a `calc()` AST node.
- */
-export type CalcEvalResult = { value: number; unit: CalcUnitType };
-
-/**
- * Mutable parser state holding token array and current cursor position.
- */
-export type CalcParserState = {
-    tokens: CalcToken[];
-    pos: number;
-};
-
-/** Normalized lengths to px. em/rem assume the default 16px font size */
-export const LENGTH_TO_PX: Record<string, number> = {
-    px: 1,
-    cm: 96 / 2.54,
-    mm: 96 / 25.4,
-    q: 96 / 101.6,
-    in: 96,
-    pt: 96 / 72,
-    pc: 16,
-    em: 16,
-    rem: 16,
-    ex: 8,
-    ch: 8,
-};
-
-/** Math environment used by the `calc()` parser and evaluator. */
-// eslint-disable-next-line no-unused-vars
-export const MATH_ENV: Record<string, number | ((...a: number[]) => number)> = {
-    pi: Math.PI,
-    e: Math.E,
-    tau: Math.PI * 2,
-    pow: Math.pow,
-    sqrt: Math.sqrt,
-    sin: Math.sin,
-    cos: Math.cos,
-    tan: Math.tan,
-    asin: Math.asin,
-    acos: Math.acos,
-    atan: Math.atan,
-    atan2: Math.atan2,
-    exp: Math.exp,
-    log: (a: number, b?: number) => (b !== undefined ? Math.log(a) / Math.log(b) : Math.log(a)),
-    abs: Math.abs,
-    min: Math.min,
-    max: Math.max,
-    clamp: (min: number, val: number, max: number) => Math.max(min, Math.min(val, max)),
-    mod: (a: number, b: number) => ((a % b) + b) % b,
-    rem: (a: number, b: number) => a % b,
-    hypot: Math.hypot,
-    sign: Math.sign,
-    round: Math.round,
-    ceil: Math.ceil,
-    floor: Math.floor,
-    trunc: Math.trunc,
-    random: Math.random,
-};
+export function percentToValue(percent: number, type: ComponentDefinition["value"], min: number, max: number): number {
+    if (type === "percentage") return percent;
+    if (type === "alpha-value") return percent / 100;
+    if (min < 0 && max > 0) return ((percent / 100) * (max - min)) / 2;
+    return (percent / 100) * (max - min) + min;
+}
 
 /**
  * Parses a percentage-like CSS value into a numeric component value.
@@ -101,10 +64,7 @@ export const MATH_ENV: Record<string, number | ((...a: number[]) => number)> = {
 export function parsePercent(str: string, type: ComponentDefinition["value"], min: number, max: number) {
     const percent = parseFloat(str);
     if (isNaN(percent)) throw new Error(`Invalid percentage: '${str}'.`);
-    if (type === "percentage") return percent;
-    if (type === "alpha-value") return percent / 100;
-    if (min < 0 && max > 0) return ((percent / 100) * (max - min)) / 2;
-    return (percent / 100) * (max - min) + min;
+    return percentToValue(percent, type, min, max);
 }
 
 /**
@@ -124,429 +84,305 @@ export function parseHue(str: string) {
     return val;
 }
 
-/**
- * Returns a human-readable name for a given calculation unit.
- *
- * @param u - The unit type.
- * @returns "angle", "percent", or "number".
- */
-export function getCalcUnitName(u: CalcUnitType): string {
-    return u === UNIT_ANG ? "angle" : u === UNIT_PCT ? "percent" : u === UNIT_LEN ? "length" : "number";
-}
+const NUMBER_RE = /[+-]?(?:\d+\.\d+|\d+|\.\d+)(?:e[+-]?\d+)?/iy;
+const UNIT_RE = /%|[a-z_][\w-]*/iy;
+const IDENT_RE = /-{0,2}[a-z_][\w-]*/iy;
+
+/** Marker prefix for a `+` or `-` that is not surrounded by whitespace: never matches the grammar. */
+const BAD_OPERATOR = "!";
+
+const isWs = (c: string | undefined) => c === " " || c === "\t" || c === "\n" || c === "\r" || c === "\f";
+const isDigit = (c: string | undefined) => c !== undefined && c >= "0" && c <= "9";
 
 /**
- * Tokenizes a CSS `calc()` expression string into an array of lexical tokens.
+ * Splits a math function call into grammar tokens.
  *
- * @param s - The expression body.
- * @param type - The expected component definition type.
- * @param min - Lower bound of the component range.
- * @param max - Upper bound of the component range.
- * @returns An array of parsed lexical tokens.
+ * Numbers keep their unit (`10px`, `50%`) and sign (`-5`). A `+` or `-` becomes an operator token only when
+ * it is surrounded by whitespace, as the spec requires; anywhere else it either belongs to a number or
+ * identifier or becomes a poisoned token that no rule accepts.
+ *
+ * @param input - The full call, e.g. `calc(1px + 2px)`.
+ * @returns The lowercase tokens.
+ * @throws On characters that cannot appear in a calculation.
  */
-export function tokenizeCalcExpression(
-    s: string,
-    type: ComponentDefinition["value"],
-    min: number,
-    max: number
-): CalcToken[] {
-    const out: CalcToken[] = [];
+export function tokenizeMath(input: string): string[] {
+    const out: string[] = [];
+    const len = input.length;
     let i = 0;
 
-    while (i < s.length) {
-        const char = s[i];
-        if (/\s/.test(char)) {
+    while (i < len) {
+        const c = input[i];
+
+        if (isWs(c)) {
             i++;
             continue;
         }
 
-        if (char === "-" && s[i + 1] === "-") {
-            let id = "";
-            while (i < s.length && /[a-zA-Z0-9_-]/.test(s[i])) id += s[i++];
-            out.push({ type: "identifier", value: id });
+        if (c === "/" && input[i + 1] === "*") {
+            const end = input.indexOf("*/", i + 2);
+            i = end === -1 ? len : end + 2;
             continue;
         }
 
-        if ("*/(),".includes(char)) {
-            out.push({ type: "operator", value: char });
+        if (c === "(" || c === ")" || c === "," || c === "*" || c === "/") {
+            out.push(c);
             i++;
             continue;
         }
 
-        if (char === "+" || char === "-") {
-            const hasSpaceBefore = i > 0 && /\s/.test(s[i - 1]);
-            const hasSpaceAfter = i < s.length - 1 && /\s/.test(s[i + 1]);
+        if (c === "+" || c === "-") {
+            const next = input[i + 1];
+            const startsNumber = isDigit(next) || (next === "." && isDigit(input[i + 2]));
+            const startsIdent = c === "-" && next !== undefined && /[a-z_-]/i.test(next);
 
-            if (hasSpaceBefore && hasSpaceAfter) {
-                out.push({ type: "operator", value: char });
+            if (!startsNumber && !startsIdent) {
+                const spaced = i > 0 && isWs(input[i - 1]) && isWs(next);
+                out.push(spaced ? c : BAD_OPERATOR + c);
                 i++;
                 continue;
             }
-
-            const prevToken = out.length > 0 ? out[out.length - 1] : null;
-            const isAfterOperatorOrParen =
-                !prevToken ||
-                (prevToken.type === "operator" && ["(", ",", "*", "/", "+", "-"].includes(prevToken.value));
-            const isFollowedByNum = /[0-9]/.test(s[i + 1] || "") || (s[i + 1] === "." && /[0-9]/.test(s[i + 2] || ""));
-
-            if (isAfterOperatorOrParen) {
-                if (!isFollowedByNum) {
-                    out.push({ type: "operator", value: char });
-                    i++;
-                    continue;
-                }
-            } else if (!isFollowedByNum) {
-                throw new Error(`CSS calc() requires whitespace around binary operators '+' and '-'.`);
-            }
         }
 
-        const keywordMatch = s.slice(i).match(/^(?:-?\+?infinity|nan|pi|e)\b/i);
-        if (keywordMatch) {
-            const kw = keywordMatch[0];
-            let val = 0;
-            if (kw === "infinity" || kw === "+infinity") val = Infinity;
-            else if (kw === "-infinity") val = -Infinity;
-            else if (kw === "nan") val = NaN;
-            else if (kw === "pi") val = Math.PI;
-            else if (kw === "e") val = Math.E;
-
-            out.push({ type: "number", value: val, unit: UNIT_NUM });
-            i += keywordMatch[0].length;
+        NUMBER_RE.lastIndex = i;
+        const num = NUMBER_RE.exec(input);
+        if (num) {
+            i += num[0].length;
+            UNIT_RE.lastIndex = i;
+            const unit = UNIT_RE.exec(input);
+            let token = num[0];
+            if (unit) {
+                token += unit[0];
+                i += unit[0].length;
+            }
+            out.push(token.toLowerCase());
             continue;
         }
 
-        const isNumStart = /[0-9]/.test(char) || (char === "." && /[0-9]/.test(s[i + 1] || ""));
-        const isSignedNumStart =
-            (char === "+" || char === "-") &&
-            (/[0-9]/.test(s[i + 1] || "") || (s[i + 1] === "." && /[0-9]/.test(s[i + 2] || "")));
-
-        if (isNumStart || isSignedNumStart) {
-            let numStr = "";
-            if (char === "+" || char === "-") {
-                numStr += char;
-                i++;
-            }
-            while (i < s.length && /[0-9.]/.test(s[i])) numStr += s[i++];
-            const expMatch = s.slice(i).match(/^[eE][+-]?[0-9]+/);
-            if (expMatch) {
-                numStr += expMatch[0];
-                i += expMatch[0].length;
-            }
-
-            let unitType: CalcUnitType = UNIT_NUM;
-            let rawUnit = "";
-            let lengthUnit = "";
-
-            if (s[i] === "%") {
-                unitType = UNIT_PCT;
-                rawUnit = "%";
-                i++;
-            } else {
-                const unitMatch = s.slice(i).match(/^(deg|rad|grad|turn)\b/i);
-                if (unitMatch) {
-                    unitType = UNIT_ANG;
-                    rawUnit = unitMatch[1];
-                    i += rawUnit.length;
-                } else {
-                    const lenMatch = s.slice(i).match(/^(px|cm|mm|q|in|pt|pc|rem|em|ex|ch)\b/i);
-                    if (lenMatch) {
-                        unitType = UNIT_LEN;
-                        lengthUnit = lenMatch[1].toLowerCase();
-                        i += lenMatch[1].length;
-                    }
-                }
-            }
-
-            let val = parseFloat(numStr);
-            if (unitType === UNIT_PCT) {
-                val = parsePercent(numStr + rawUnit, type, min, max);
-            } else if (unitType === UNIT_ANG) {
-                val = parseHue(numStr + rawUnit);
-            } else if (unitType === UNIT_LEN) {
-                val *= LENGTH_TO_PX[lengthUnit];
-            }
-
-            out.push({ type: "number", value: val, unit: unitType });
+        IDENT_RE.lastIndex = i;
+        const ident = IDENT_RE.exec(input);
+        if (ident) {
+            out.push(ident[0].toLowerCase());
+            i += ident[0].length;
             continue;
         }
 
-        if (/[a-zA-Z_-]/.test(char)) {
-            let id = "";
-            while (i < s.length && /[a-zA-Z0-9_-]/.test(s[i])) id += s[i++];
-            out.push({ type: "identifier", value: id });
-            continue;
-        }
-
-        throw new Error(`Unexpected character: ${char}`);
+        throw new Error(`Unexpected character in calculation: '${c}'`);
     }
+
     return out;
 }
 
+let calcGrammarMap: Record<string, GrammarNode> | null = null;
+const validationCache = new Map<string, boolean>();
+
 /**
- * Returns the current token without consuming it.
+ * Returns the parsed calculation grammar, building it on first use.
+ *
+ * It is built lazily because it depends on `syntax.ts`, which itself depends on the validators that call back into this module.
  */
-export function getCurrentCalcToken(state: CalcParserState): CalcToken | null {
-    return state.pos < state.tokens.length ? state.tokens[state.pos] : null;
+export function getCalcGrammarMap(): Record<string, GrammarNode> {
+    return (calcGrammarMap ??= parseGrammar(buildCalcGrammar()));
 }
 
-/**
- * Consumes and returns the current token.
- */
-export function consumeCalcToken(state: CalcParserState): CalcToken {
-    if (state.pos >= state.tokens.length) {
-        throw new Error("Unexpected end of input");
-    }
-    return state.tokens[state.pos++];
+/** Drops the cached calculation grammar. Call after registering math functions, constants or units. */
+export function resetCalcGrammar(): void {
+    calcGrammarMap = null;
+    validationCache.clear();
 }
 
-/**
- * Asserts that the current token matches the expected operator or value and consumes it.
- */
-export function expectCalcToken(state: CalcParserState, expectedValue: string): void {
-    const token = getCurrentCalcToken(state);
-    if (!token || token.value !== expectedValue) {
-        throw new Error(`Expected "${expectedValue}" but got "${token ? token.value : "end of input"}"`);
-    }
-    consumeCalcToken(state);
+/** Whether a token is a call to a registered math function, e.g. `calc(...)` or `min(...)`. */
+export function isMathToken(token: string): boolean {
+    if (token.charCodeAt(token.length - 1) !== 41) return false;
+    const open = token.indexOf("(");
+    return open > 0 && isMathFunction(token.slice(0, open).toLowerCase());
 }
 
-/**
- * Parses primary AST nodes (numbers, variables, function calls, and parenthesized expressions).
- */
-export function parseCalcPrimary(state: CalcParserState): CalcASTNode {
-    const token = getCurrentCalcToken(state);
-    if (!token) {
-        throw new Error("Unexpected end of input");
-    }
+type Env = Record<string, number> | null;
 
-    if (token.type === "number") {
-        consumeCalcToken(state);
-        return { type: "number", value: token.value as number, unit: token.unit as CalcUnitType };
-    }
+/** Evaluates a matched calculation parse tree. `env === null` means validation: identifiers and `var()` evaluate to 1. */
+function evaluateNode(node: ParseNode, env: Env): CalcValue {
+    const kids = Array.isArray(node.value) ? node.value : [];
 
-    if (token.type === "identifier") {
-        consumeCalcToken(state);
-        const next = getCurrentCalcToken(state);
-        if (next && next.value === "(") {
-            consumeCalcToken(state);
-            const args: CalcASTNode[] = [];
-            if (getCurrentCalcToken(state)?.value !== ")") {
-                args.push(parseCalcAdditiveExpression(state));
-                while (getCurrentCalcToken(state)?.value === ",") {
-                    consumeCalcToken(state);
-                    args.push(parseCalcAdditiveExpression(state));
-                }
+    switch (node.type) {
+        case "<calc-sum>": {
+            let acc = evaluateNode(kids[0], env);
+            for (let i = 1; i < kids.length; i += 2) {
+                const op = kids[i].value as string;
+                const rhs = evaluateNode(kids[i + 1], env);
+                acc = {
+                    value: op === "+" ? acc.value + rhs.value : acc.value - rhs.value,
+                    type: addTypes(acc.type, rhs.type, op),
+                };
             }
-            expectCalcToken(state, ")");
-            return { type: "call", func: token.value as string, args };
+            return acc;
         }
-        return { type: "var", name: token.value as string };
+
+        case "<calc-product>": {
+            let acc = evaluateNode(kids[0], env);
+            for (let i = 1; i < kids.length; i += 2) {
+                const op = kids[i].value as string;
+                const rhs = evaluateNode(kids[i + 1], env);
+                acc =
+                    op === "*"
+                        ? { value: acc.value * rhs.value, type: mulTypes(acc.type, rhs.type) }
+                        : { value: acc.value / rhs.value, type: divTypes(acc.type, rhs.type) };
+            }
+            return acc;
+        }
+
+        case "<calc-value>":
+            return kids[0].type === "symbol" ? evaluateNode(kids[1], env) : evaluateNode(kids[0], env);
+
+        case "<math-function>":
+            return evaluateNode(kids[0], env);
+
+        case "<calc-number>":
+            return { value: Number(node.value), type: NUMBER };
+
+        case "<calc-percentage>":
+            return { value: parseFloat(node.value as string), type: dimType("percent") };
+
+        case "<calc-dimension>": {
+            const token = node.value as string;
+            const numberPart = /^[+-]?(?:\d+\.\d+|\d+|\.\d+)(?:e[+-]?\d+)?/i.exec(token)![0];
+            const unit = units[token.slice(numberPart.length)];
+            return { value: parseFloat(numberPart) * unit.factor, type: dimType(unit.type as CalcDimension) };
+        }
+
+        case "<calc-keyword>":
+            return { value: mathConstants[kids[0].value as string], type: NUMBER };
+
+        case "<calc-ident>": {
+            const name = node.value as string;
+            if (env === null) return { value: 1, type: NUMBER };
+            const v = env[name];
+            if (v === undefined) throw new Error(`Unknown variable: ${name}`);
+            // A missing component (`none`) is 0 inside math.
+            return { value: Number.isNaN(v) ? 0 : v, type: NUMBER };
+        }
+
+        case "<calc-var>": {
+            const name = kids[2].value as string;
+            if (env === null) return { value: 1, type: NUMBER };
+            const v = env[name];
+            if (v === undefined) throw new Error(`Unknown variable: ${name}`);
+            return { value: v, type: NUMBER };
+        }
     }
 
-    if (token.value === "(") {
-        consumeCalcToken(state);
-        const expr = parseCalcAdditiveExpression(state);
-        expectCalcToken(state, ")");
-        return expr;
+    if (node.type.startsWith("<calc-fn-")) {
+        const name = (kids[0].value as string).toLowerCase();
+        const args = kids
+            .slice(2, -1)
+            .filter((k) => k.type !== "symbol")
+            .map((k) => (k.type === "<calc-sum>" ? evaluateNode(k, env) : leafText(k)));
+        return mathFunctions[name].evaluate(args, name);
     }
 
-    throw new Error(`Unexpected token: ${token.value}`);
+    throw new Error(`No evaluator for calculation node: ${node.type}`);
+}
+
+function leafText(node: ParseNode): string {
+    return Array.isArray(node.value) ? leafText(node.value[0]) : node.value;
 }
 
 /**
- * Parses unary operational AST nodes (`+` or `-`).
- */
-export function parseCalcUnary(state: CalcParserState): CalcASTNode {
-    const token = getCurrentCalcToken(state);
-    if (token && (token.value === "+" || token.value === "-")) {
-        const op = consumeCalcToken(state).value as string;
-        return { type: "unary", op, arg: parseCalcUnary(state) };
-    }
-    return parseCalcPrimary(state);
-}
-
-/**
- * Parses multiplicative binary expressions (`*` or `/`).
- */
-export function parseCalcMultiplicativeExpression(state: CalcParserState): CalcASTNode {
-    let left = parseCalcUnary(state);
-    let token = getCurrentCalcToken(state);
-    while (token && (token.value === "*" || token.value === "/")) {
-        const op = consumeCalcToken(state).value as string;
-        left = { type: "binary", op, left, right: parseCalcUnary(state) };
-        token = getCurrentCalcToken(state);
-    }
-    return left;
-}
-
-/**
- * Parses additive binary expressions (`+` or `-`).
- */
-export function parseCalcAdditiveExpression(state: CalcParserState): CalcASTNode {
-    let left = parseCalcMultiplicativeExpression(state);
-    let token = getCurrentCalcToken(state);
-    while (token && (token.value === "+" || token.value === "-")) {
-        const op = consumeCalcToken(state).value as string;
-        left = { type: "binary", op, left, right: parseCalcMultiplicativeExpression(state) };
-        token = getCurrentCalcToken(state);
-    }
-    return left;
-}
-
-/**
- * Parses an array of calculation tokens into an Abstract Syntax Tree (AST).
+ * Matches a math function call against the calculation grammar and evaluates it.
  *
- * @param tokens - The array of lexical tokens to parse.
- * @returns The root AST node of the parsed expression.
+ * @param token - The whole call, e.g. `calc(1 + 2)`.
+ * @param idents - Bare identifiers allowed inside the calculation.
+ * @param env - Values for those identifiers (and `var()`), or `null` to only type-check.
+ * @returns The value and its type.
+ * @throws If the call does not match the grammar or its types are inconsistent.
  */
-export function parseCalcTokens(tokens: CalcToken[]): CalcASTNode {
-    const state: CalcParserState = { tokens, pos: 0 };
-    const ast = parseCalcAdditiveExpression(state);
+function runMath(token: string, idents: ReadonlySet<string>, env: Env, percentHints = false): CalcValue {
+    const tokens = tokenizeMath(token);
+    const previous = { ...calcContext };
+    calcContext.idents = idents;
+    calcContext.percentHints = percentHints;
 
-    if (state.pos < tokens.length) {
-        throw new Error(
-            `Extra tokens after expression: ${tokens
-                .slice(state.pos)
-                .map((t) => t.value)
-                .join(" ")}`
-        );
+    try {
+        const results: MatchResult[] = matchRule("<math-function>", tokens, 0, getCalcGrammarMap(), new Map(), null);
+        const full = results.find((r) => r.success && r.nextIndex === tokens.length);
+        if (!full) throw new Error(`Invalid calculation: '${token}'`);
+        return evaluateNode(full.nodes[0], env);
+    } finally {
+        Object.assign(calcContext, previous);
     }
-    return ast;
 }
 
-/**
- * Evaluates a calculation AST against a provided environment of variables and math functions.
- *
- * @param ast - The root AST node to evaluate.
- * @param env - The environment context containing variables and functions.
- * @returns The computed numeric result and its resolved unit.
- */
-export function evaluateCalcAST(
-    ast: CalcASTNode,
-    env: Record<string, number | ((...a: number[]) => number)> // eslint-disable-line no-unused-vars
-): CalcEvalResult {
-    switch (ast.type) {
+function matchesExpected(type: CalcType, expected: CalcExpectedType): boolean {
+    switch (expected) {
         case "number":
-            return { value: ast.value, unit: ast.unit };
-        case "var": {
-            const v = env[ast.name];
-            if (v === undefined) throw new Error(`Unknown variable: ${ast.name}`);
-            if (typeof v === "function") {
-                throw new Error(`Expected variable but found function: ${ast.name}`);
-            }
-            return { value: v as number, unit: UNIT_NUM };
+        case "integer":
+            return isNumberType(type);
+        case "percentage":
+            return isDimension(type, "percent");
+        case "length-percentage":
+        case "angle-percentage": {
+            const dim = expected.slice(0, expected.indexOf("-")) as CalcDimension;
+            return isDimension(type, "percent") || (Object.keys(type.dims).length === 1 && type.dims[dim] === 1);
         }
-        case "binary": {
-            const L = evaluateCalcAST(ast.left, env);
-            const R = evaluateCalcAST(ast.right, env);
-            switch (ast.op) {
-                case "+":
-                case "-": {
-                    const val = ast.op === "+" ? L.value + R.value : L.value - R.value;
-
-                    if (L.unit === R.unit) return { value: val, unit: L.unit };
-
-                    throw new Error(
-                        `Cannot ${ast.op} mismatched units: ${getCalcUnitName(L.unit)} and ${getCalcUnitName(R.unit)}`
-                    );
-                }
-                case "*": {
-                    const val = L.value * R.value;
-                    if (L.unit === UNIT_NUM) return { value: val, unit: R.unit };
-                    if (R.unit === UNIT_NUM) return { value: val, unit: L.unit };
-                    throw new Error(`Cannot multiply units: ${getCalcUnitName(L.unit)} and ${getCalcUnitName(R.unit)}`);
-                }
-                case "/": {
-                    if (R.unit === UNIT_NUM) return { value: L.value / R.value, unit: L.unit };
-                    if (L.unit === R.unit) return { value: L.value / R.value, unit: UNIT_NUM };
-                    throw new Error(`Cannot divide units: ${getCalcUnitName(L.unit)} by ${getCalcUnitName(R.unit)}`);
-                }
-                default:
-                    throw new Error(`Unknown binary operator: ${ast.op}`);
-            }
-        }
-        case "unary": {
-            const res = evaluateCalcAST(ast.arg, env);
-            if (ast.op === "+") return { value: +res.value, unit: res.unit };
-            if (ast.op === "-") return { value: -res.value, unit: res.unit };
-            throw new Error(`Unknown unary operator: ${ast.op}`);
-        }
-        case "call": {
-            const fnName = ast.func;
-
-            if (fnName === "var") {
-                if (ast.args.length === 0 || ast.args[0].type !== "var") throw new Error("Invalid var() syntax");
-                const v = env[ast.args[0].name];
-                if (v === undefined) throw new Error(`Unknown variable: ${ast.args[0].name}`);
-                return { value: v as number, unit: UNIT_NUM };
-            }
-
-            if (fnName === "calc") {
-                if (ast.args.length === 0) throw new Error("Empty calc() call");
-                return evaluateCalcAST(ast.args[0], env);
-            }
-
-            if (fnName === "round") {
-                let strategy = "nearest";
-                const args = [...ast.args];
-
-                if (args[0].type === "var" && ["nearest", "up", "down", "to-zero"].includes(args[0].name)) {
-                    strategy = args[0].name;
-                    args.shift();
-                }
-
-                const evalArgs = args.map((a) => evaluateCalcAST(a, env));
-                const A = evalArgs[0].value;
-                const B = evalArgs.length > 1 ? evalArgs[1].value : 1;
-
-                let val: number;
-                if (strategy === "nearest") val = Math.round(A / B) * B;
-                else if (strategy === "up") val = Math.ceil(A / B) * B;
-                else if (strategy === "down") val = Math.floor(A / B) * B;
-                else val = Math.trunc(A / B) * B; // to-zero
-
-                return { value: val, unit: evalArgs[0].unit };
-            }
-
-            const evaluatedArgs = ast.args.map((a) => evaluateCalcAST(a, env));
-
-            const numArgs = evaluatedArgs.map((a) => {
-                if (["sin", "cos", "tan"].includes(fnName) && a.unit === UNIT_ANG) {
-                    return a.value * (Math.PI / 180);
-                }
-                return a.value;
-            });
-
-            const fn = env[fnName];
-            if (typeof fn !== "function") throw new Error(`Unknown function: ${ast.func}`);
-
-            const val = fn(...numArgs);
-
-            if (["asin", "acos", "atan", "atan2"].includes(fnName)) {
-                return { value: val * (180 / Math.PI), unit: UNIT_ANG };
-            }
-
-            if (fnName === "sign") {
-                return { value: val, unit: UNIT_NUM };
-            }
-
-            const preserveUnitFuncs = ["min", "max", "clamp", "abs", "mod", "rem"];
-            if (preserveUnitFuncs.includes(fnName)) {
-                let combinedMask = 0;
-                for (const a of evaluatedArgs) combinedMask |= a.unit;
-
-                if ((combinedMask & (combinedMask - 1)) !== 0) {
-                    throw new Error(`Function ${ast.func} cannot mix number, angle, and percent`);
-                }
-
-                return { value: val, unit: combinedMask as CalcUnitType };
-            }
-
-            return { value: val, unit: UNIT_NUM };
-        }
-        default: {
-            throw new Error(`Unknown AST node type: ${(ast as any).type}`); // eslint-disable-line @typescript-eslint/no-explicit-any
-        }
+        default:
+            return isDimension(type, expected);
     }
+}
+
+/**
+ * Checks whether a math function call is a valid calculation that resolves to the expected type.
+ *
+ * Used by the `<number>`, `<percentage>`, `<angle>`, `<length>`, ... validators, which is what makes
+ * `calc()` participate in validation instead of being skipped.
+ *
+ * @param token - The whole call, e.g. `calc(1 + 2)`.
+ * @param expected - The type the slot requires.
+ * @param idents - Bare identifiers allowed in this slot (the channel keywords of a relative color).
+ * @returns True if the call is grammatical and type-correct.
+ */
+export function isValidMath(token: string, expected: CalcExpectedType, idents: readonly string[] = []): boolean {
+    const key = `${expected}|${idents.join(",")}|${token}`;
+    const percentHints = expected.endsWith("-percentage") && expected !== "percentage";
+    const cached = validationCache.get(key);
+    if (cached !== undefined) return cached;
+
+    let ok: boolean;
+    try {
+        ok = matchesExpected(runMath(token, new Set(idents), null, percentHints).type, expected);
+    } catch {
+        ok = false;
+    }
+
+    if (validationCache.size > 2000) validationCache.clear();
+    validationCache.set(key, ok);
+    return ok;
+}
+
+/**
+ * Evaluates a math function call into a component value.
+ *
+ * @param token - The whole call, e.g. `calc(l / 2)`.
+ * @param type - The expected component definition type.
+ * @param base - Values for the identifiers allowed in the calculation.
+ * @param min - Lower bound of the component range.
+ * @param max - Upper bound of the component range.
+ * @returns The computed numeric result. `NaN` resolves to 0; infinities are kept.
+ * @throws If the call is invalid or resolves to something that is not a number, angle or percentage.
+ */
+export function evaluateMath(
+    token: string,
+    type: ComponentDefinition["value"],
+    base: Record<string, number>,
+    min: number,
+    max: number
+): number {
+    const { value, type: resultType } = runMath(token, new Set(Object.keys(base)), base);
+
+    let result: number;
+    if (isNumberType(resultType) || isDimension(resultType, "angle")) result = value;
+    else if (isDimension(resultType, "percent")) result = percentToValue(value, type, min, max);
+    else throw new Error(`calc() resolved to ${typeName(resultType)}, which is invalid for a color component`);
+
+    return Number.isNaN(result) ? 0 : result;
 }
 
 /**
@@ -566,17 +402,5 @@ export function parseCalcExpression(
     min: number,
     max: number
 ) {
-    if (expr === "nan") return 0;
-
-    const calcEnv = Object.assign({}, MATH_ENV, base);
-    const tokens = tokenizeCalcExpression(expr, type, min, max);
-    const ast = parseCalcTokens(tokens);
-
-    const { value, unit } = evaluateCalcAST(ast, calcEnv);
-
-    if (unit === UNIT_LEN) throw new Error("calc() resolved to a length, which is invalid for a color component");
-
-    if (isNaN(value)) return 0;
-
-    return value;
+    return evaluateMath(`calc(${expr})`, type, base, min, max);
 }

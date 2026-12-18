@@ -1,4 +1,4 @@
-import { parseCalcExpression, parseHue, parsePercent } from "./calc.js";
+import { evaluateMath, isMathToken, parseHue, parsePercent } from "./calc.js";
 import { parseColorMixFunction } from "./mix.js";
 import { config } from "./config.js";
 import { convert } from "./convert.js";
@@ -61,12 +61,8 @@ export function evaluateComponent(
         return parseHue(token);
     }
 
-    if (token.startsWith("calc(") && token.endsWith(")")) {
-        return parseCalcExpression(token.slice(5, -1), expectedType, base, min, max);
-    }
-
-    if (/^[a-zA-Z_-]+\(/.test(token)) {
-        return parseCalcExpression(token, expectedType, base, min, max);
+    if (isMathToken(token)) {
+        return evaluateMath(token, expectedType, base, min, max);
     }
 
     throw new Error(`Unable to parse component token: ${token}`);

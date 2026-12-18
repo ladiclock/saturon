@@ -50,7 +50,7 @@
 #   workflow does NOT fail. It logs a warning and uses a fixed fallback text.
 # ==============================================================================
 
-name: Publish NPM Package
+name: Publish Package
 
 on:
     push:
