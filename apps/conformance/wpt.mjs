@@ -32,7 +32,7 @@ import ColorJS from "colorjs.io";
 import { parse as culoriParse, formatCss as culoriFormatCss } from "culori";
 import { Color as SaturonColor } from "saturon";
 
-import { MATRICES } from "saturon/matrices";
+import { Matrices } from "saturon/matrices";
 import { parseNode } from "saturon/syntax";
 import { convert } from "saturon/convert";
 import { getLayout } from "saturon/layout";
@@ -180,8 +180,8 @@ if (LEVEL_6) {
             value: {
                 components: ["r", "g", "b"],
                 bridge: "xyz-d65",
-                toBridgeMatrix: MATRICES.P3_to_XYZD65,
-                fromBridgeMatrix: MATRICES.XYZD65_to_P3,
+                toBridgeMatrix: Matrices.P3_TO_XYZD65,
+                fromBridgeMatrix: Matrices.XYZD65_TO_P3,
             },
         },
     ]);
