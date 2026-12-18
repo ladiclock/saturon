@@ -8,21 +8,6 @@ This repository contains the core `saturon` package and the documentation site f
 
 Saturon is a runtime-extensible JavaScript library for parsing, converting, and manipulating colors with full CSS color spec support.
 
-## 📋 Table of Contents
-
-- [Workspace Structure](#-workspace-structure)
-- [Quick Start](#-quick-start)
-- [Common Commands](#-common-commands)
-- [Project Links](#-project-links)
-- [Contributing](#-contributing)
-- [License](#-license)
-
-## 📂 Workspace Structure
-
-- `packages/saturon` — published npm package and core library source
-- `apps/docs` — Next.js documentation site and examples
-- root configuration — workspace scripts and shared tooling
-
 ## 🚀 Quick Start
 
 ```bash
@@ -52,7 +37,7 @@ npm run format           # format the monorepo
 
 ## 🧠 Contributing
 
-Contributions are welcome. Please refer to the [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) guide for the full process, branch expectations, and pull request workflow.
+Contributions are welcome. Please review our [Contributing Guidelines](https://github.com/ladiclock/.github/blob/main/CONTRIBUTING.md) for the full process, branch expectations, and pull request workflow.
 
 ## 📜 License
 
