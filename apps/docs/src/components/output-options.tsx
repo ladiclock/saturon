@@ -1,4 +1,4 @@
-import { FitMethod } from "saturon/fitMethods";
+import { FitMethod } from "saturon/fit";
 import { OutputType } from "@/types";
 
 interface OutputOptionsProps {

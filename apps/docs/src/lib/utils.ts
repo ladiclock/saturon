@@ -1,10 +1,10 @@
 import { configure } from "saturon/config";
-import { SystemColor, systemColors } from "saturon/systemColors";
+import { SystemColor, systemColors } from "saturon/system-colors";
 import { parse } from "saturon/parse";
 import { convert } from "saturon/convert";
-import { toArray } from "saturon/toArray";
+import { serializeArray } from "saturon/serialize-array";
 import { ColorModel } from "saturon/converters";
-import { FitMethod } from "saturon/fitMethods";
+import { FitMethod } from "saturon/fit";
 import { RandomOptions } from "saturon/random";
 import { InputTab, OutputType } from "@/types";
 
@@ -132,7 +132,7 @@ export function updateSystemColorsFromEnvironment() {
             try {
                 const parsed = parse(computed);
                 const coords = convert(parsed, "rgb");
-                const [r, g, b] = toArray({ model: "rgb", coords });
+                const [r, g, b] = serializeArray({ model: "rgb", coords });
                 result[key] = [r, g, b];
             } catch {
                 result[key] = isDark ? systemColors[key][1] : systemColors[key][0];

@@ -3,7 +3,7 @@
 import { useState, useMemo, useCallback, useLayoutEffect } from "react";
 import { Color } from "saturon";
 import { useTheme } from "next-themes";
-import { FitMethod } from "saturon/fitMethods";
+import { FitMethod } from "saturon/fit";
 import { DynamicCodeBlock } from "fumadocs-ui/components/dynamic-codeblock";
 import { ColorModel } from "saturon/converters";
 import { RandomOptions } from "saturon/random";

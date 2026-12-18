@@ -5,7 +5,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ChromePicker } from "react-color";
 import { Color } from "saturon";
-import { HueInterpolationMethod } from "saturon/colorMix";
+import { HueInterpolationMethod } from "saturon/mix";
 import { ColorModel } from "saturon/converters";
 
 export interface StopState {
