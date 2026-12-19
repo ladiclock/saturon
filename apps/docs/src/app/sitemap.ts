@@ -1,20 +1,17 @@
 import type { MetadataRoute } from "next";
 import { source } from "@/lib/source";
+import { siteConfig } from "@/lib/seo";
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-    const baseUrl = "https://saturon.js.org";
-
+export default function sitemap(): MetadataRoute.Sitemap {
     const docsPages = source.getPages().map((page) => ({
-        url: `${baseUrl}${page.url}`,
-        lastModified: new Date(),
+        url: `${siteConfig.url}${page.url}`,
         changeFrequency: "weekly" as const,
         priority: 0.7,
     }));
 
     return [
         {
-            url: baseUrl,
-            lastModified: new Date(),
+            url: siteConfig.url,
             changeFrequency: "daily",
             priority: 1,
         },

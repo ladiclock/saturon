@@ -2,8 +2,7 @@ import { Providers } from "@/app/providers";
 import { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
-
-// @ts-ignore
+import { jsonLd, siteConfig } from "@/lib/seo";
 import "@/app/global.css";
 
 const mono = JetBrains_Mono({
@@ -14,39 +13,73 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+    metadataBase: new URL(siteConfig.url),
+
     title: {
-        default: "Saturon",
-        template: "%s | Saturon",
+        default: siteConfig.name,
+        template: `%s | ${siteConfig.name}`,
     },
-    description: "The CSS color engine for the web's future.",
+
+    description: siteConfig.description,
+
+    applicationName: siteConfig.name,
+
+    authors: [
+        {
+            name: siteConfig.author,
+            url: siteConfig.github,
+        },
+    ],
+
+    creator: siteConfig.author,
+    publisher: siteConfig.name,
+
+    category: "technology",
+
+    alternates: {
+        canonical: "/",
+    },
+
+    robots: {
+        index: true,
+        follow: true,
+        googleBot: {
+            index: true,
+            follow: true,
+            "max-image-preview": "large",
+            "max-snippet": -1,
+            "max-video-preview": -1,
+        },
+    },
+
     icons: {
-        icon: "favicon.ico",
-        apple: "images/apple-touch-icon.png",
+        icon: "/favicon.ico",
+        apple: "/images/apple-touch-icon.png",
     },
-    authors: [{ name: "Ladiclock", url: "https://github.com/ladiclock" }],
-    metadataBase: new URL("https://saturon.js.org"),
+
     openGraph: {
-        title: "Saturon",
-        description: "The CSS color engine for the web's future.",
-        url: "https://saturon.js.org",
-        siteName: "Saturon",
+        type: "website",
+        title: siteConfig.name,
+        description: siteConfig.description,
+        url: siteConfig.url,
+        siteName: siteConfig.name,
+        locale: siteConfig.locale,
         images: [
             {
-                url: "images/social-card.png",
+                url: "/images/social-card.png",
                 width: 1200,
                 height: 675,
-                alt: "Saturon Social Card",
+                alt: "Saturon - The CSS color engine for the web's future.",
             },
         ],
-        locale: "en_US",
-        type: "website",
     },
+
     twitter: {
         card: "summary_large_image",
-        title: "Saturon",
-        description: "The CSS color engine for the web's future.",
-        images: ["images/social-card.png"],
-        creator: "@ladiclock",
+        title: siteConfig.name,
+        description: siteConfig.description,
+        creator: siteConfig.twitter,
+        images: ["/images/social-card.png"],
     },
 };
 
@@ -65,6 +98,30 @@ export default function Layout({ children }: LayoutProps<"/">) {
     document.documentElement.style.setProperty('--primary-hue', randomHue);
 })();
 `,
+                    }}
+                />
+                <link
+                    rel="search"
+                    type="application/opensearchdescription+xml"
+                    title="Saturon"
+                    href="/opensearch.xml"
+                />
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{
+                        __html: jsonLd({
+                            "@context": "https://schema.org",
+                            "@type": "WebSite",
+                            name: siteConfig.name,
+                            url: siteConfig.url,
+                            description: siteConfig.description,
+                            inLanguage: siteConfig.language,
+                            author: {
+                                "@type": "Person",
+                                name: siteConfig.author,
+                                url: siteConfig.github,
+                            },
+                        }),
                     }}
                 />
             </head>

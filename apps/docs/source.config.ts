@@ -1,21 +1,9 @@
-import { defineConfig, defineDocs } from "fumadocs-mdx/config";
-import { metaSchema } from "fumadocs-core/source/schema";
+import { defineConfig } from "fumadocs-mdx/config";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 
 import lightTheme from "@/themes/2026-light.json" with { type: "json" };
 import darkTheme from "@/themes/2026-dark.json" with { type: "json" };
-
-export const docs: ReturnType<typeof defineDocs> = defineDocs({
-    docs: {
-        postprocess: {
-            includeProcessedMarkdown: true,
-        },
-    },
-    meta: {
-        schema: metaSchema,
-    },
-});
 
 export default defineConfig({
     mdxOptions: {
@@ -27,7 +15,6 @@ export default defineConfig({
                 dark: darkTheme,
             },
         },
-
         remarkPlugins: [remarkMath],
         rehypePlugins: (v) => [rehypeKatex, ...v],
     },
